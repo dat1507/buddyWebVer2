@@ -105,6 +105,7 @@ class ChatbotResponse(Contract):
     status: (
         Literal[
             "answer",
+            "greeting",
             "historical_reference",
             "owner_provided",
             "conflicted",

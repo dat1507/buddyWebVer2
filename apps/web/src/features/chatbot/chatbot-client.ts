@@ -42,6 +42,7 @@ const responseSchema = z
     supported: z.boolean(),
     status: z.enum([
       'answer',
+      'greeting',
       'historical_reference',
       'owner_provided',
       'conflicted',

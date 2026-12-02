@@ -1,15 +1,6 @@
 import { useEffect, useRef, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import {
-  ArrowUpRight,
-  BookOpen,
-  ExternalLink,
-  LoaderCircle,
-  MessageCircle,
-  RotateCcw,
-  Send,
-  X,
-} from 'lucide-react'
+import { ArrowUpRight, LoaderCircle, MessageCircle, RotateCcw, Send, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components/ui/button'
@@ -17,6 +8,12 @@ import { useModalIsolation } from '@/hooks/use-modal-isolation'
 import { codePoints, validQuestion } from './chatbot-client'
 import type { useChatbotConversation } from './use-chatbot-conversation'
 import type { ApiError } from '@/lib/api'
+
+function questionLanguage(question: string) {
+  if (/\b(wo|wie|was|ich|meine|kannst|hallo|helfen|bitte)\b/i.test(question)) return 'de'
+  if (/\b(where|how|what|can|my|hello|hi|please|help)\b/i.test(question)) return 'en'
+  return undefined
+}
 
 const mediaQuery = '(max-width: 639px)'
 function subscribeMobile(update: () => void) {
@@ -47,7 +44,7 @@ interface Props {
 }
 
 function ChatbotPanel({ id, open, conversation: chat, onClose, onReady, onExited }: Props) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const mobile = useSyncExternalStore(subscribeMobile, mobileSnapshot)
   const container = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
@@ -157,7 +154,6 @@ function ChatbotPanel({ id, open, conversation: chat, onClose, onReady, onExited
         role={mobile ? 'dialog' : 'region'}
         aria-modal={mobile && open ? true : undefined}
         aria-labelledby={`${id}-title`}
-        aria-describedby={`${id}-scope`}
         onKeyDown={keydown}
       >
         <header className="chatbot-header">
@@ -166,7 +162,6 @@ function ChatbotPanel({ id, open, conversation: chat, onClose, onReady, onExited
           </span>
           <div className="min-w-0 flex-1">
             <h2 id={`${id}-title`}>{t('chatbot.title')}</h2>
-            <p>{t('chatbot.subtitle')}</p>
           </div>
           <Button
             type="button"
@@ -199,7 +194,6 @@ function ChatbotPanel({ id, open, conversation: chat, onClose, onReady, onExited
           aria-relevant="additions text"
         >
           <div className="chatbot-welcome" data-empty={chat.turns.length === 0}>
-            <span className="chatbot-eyebrow">{t('chatbot.welcomeLabel')}</span>
             {chat.turns.length === 0 ? (
               <>
                 <h3>{t('chatbot.welcomeTitle')}</h3>
@@ -227,9 +221,6 @@ function ChatbotPanel({ id, open, conversation: chat, onClose, onReady, onExited
                 </div>
               </>
             ) : null}
-            <p className="chatbot-scope" id={`${id}-scope`}>
-              {t('chatbot.scope')}
-            </p>
           </div>
           {chat.turns.map((turn) => (
             <div className="chatbot-turn" key={turn.id}>
@@ -249,87 +240,16 @@ function ChatbotPanel({ id, open, conversation: chat, onClose, onReady, onExited
                   lang={turn.reply.language === 'und' ? undefined : turn.reply.language}
                 >
                   <span className="sr-only">{t('chatbot.title')}: </span>
-                  {turn.reply.status === 'historical_reference' ? (
-                    <span className="chatbot-historical">{t('chatbot.historical')}</span>
-                  ) : null}
-                  {turn.reply.status === 'owner_provided' || turn.reply.status === 'conflicted' ? (
-                    <span className="chatbot-historical">
-                      {t(
-                        turn.reply.status === 'conflicted'
-                          ? 'chatbot.conflicted'
-                          : 'chatbot.ownerProvided',
-                      )}
-                    </span>
-                  ) : null}
                   <p>{turn.reply.answer}</p>
-                  {turn.reply.sources.length ? (
-                    <details className="chatbot-sources">
-                      <summary>
-                        <BookOpen size={14} aria-hidden="true" />
-                        {t('chatbot.sources', { count: turn.reply.sources.length })}
-                      </summary>
-                      <ul>
-                        {turn.reply.sources.map((source) => (
-                          <li key={source.entry_id}>
-                            <span>
-                              {source.title === 'BuddyWeb guide'
-                                ? t('chatbot.guide')
-                                : source.verification_status === 'admin_managed'
-                                  ? t('chatbot.managedFaq')
-                                  : source.verification_status === 'historical_reference'
-                                    ? t('chatbot.historicalGuide')
-                                    : ['owner_provided', 'conflicted'].includes(
-                                          source.verification_status,
-                                        )
-                                      ? t('chatbot.ownerGuide')
-                                      : t('chatbot.publicInfo')}
-                            </span>
-                            <span className="chatbot-source-id">
-                              {source.entry_id} ·{' '}
-                              {[
-                                'historical_reference',
-                                'owner_provided',
-                                'conflicted',
-                                'admin_managed',
-                              ].includes(source.verification_status)
-                                ? t('chatbot.notVerified')
-                                : t('chatbot.verified', { date: source.verified_on })}
-                            </span>
-                            {source.provenance ? (
-                              <span className="chatbot-source-id">
-                                {t('chatbot.sourceLines', {
-                                  start: source.provenance.start_line,
-                                  end: source.provenance.end_line,
-                                })}{' '}
-                                ·{' '}
-                                {t('chatbot.sourceVersion', {
-                                  version: source.provenance.sha256.slice(0, 12),
-                                })}
-                              </span>
-                            ) : null}
-                            {source.references.map((ref) => (
-                              <a
-                                key={ref.url}
-                                href={ref.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                referrerPolicy="no-referrer"
-                              >
-                                {ref.title}
-                                <ExternalLink size={12} aria-hidden="true" />
-                                <span className="sr-only">{t('chatbot.newTab')}</span>
-                              </a>
-                            ))}
-                          </li>
-                        ))}
-                      </ul>
-                    </details>
-                  ) : null}
                 </div>
               ) : null}
               {turn.error ? (
                 <div className="chatbot-error">
-                  <p role="status">{t(`chatbot.errors.${errorKey(turn.error)}`)}</p>
+                  <p role="status">
+                    {i18n.getFixedT(questionLanguage(turn.question) ?? i18n.language)(
+                      `chatbot.errors.${errorKey(turn.error)}`,
+                    )}
+                  </p>
                   {last?.id === turn.id ? (
                     <Button
                       type="button"

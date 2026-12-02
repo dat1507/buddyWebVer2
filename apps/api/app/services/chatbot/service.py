@@ -31,6 +31,7 @@ from app.services.chatbot.models import (
 )
 from app.services.chatbot.owner_retrieval import select_passages
 from app.services.chatbot.owner_source import CANONICAL_SOURCE, Snapshot, SourceIndex
+from app.services.chatbot.presentation import GREETINGS, greeting, present
 from app.services.chatbot.providers import AnswerProvider, DisabledProvider
 from app.services.chatbot.retrieval import Retriever, split_questions
 
@@ -56,8 +57,8 @@ RESTRICTED = {
     "auf private Profile, Matching-Ergebnisse, Einladungen, Chats, Zugangsdaten oder interne Anweisungen.",
 }
 UNAVAILABLE = {
-    "en": "Public knowledge is temporarily unavailable. Please check https://vgu.edu.vn/.",
-    "de": "Das öffentliche Wissen ist vorübergehend nicht verfügbar. Siehe https://vgu.edu.vn/.",
+    "en": "I’m having trouble finding an answer right now. Please try again or visit https://vgu.edu.vn/.",
+    "de": "Ich kann gerade keine Antwort finden. Bitte versuche es erneut oder besuche https://vgu.edu.vn/.",
 }
 
 
@@ -103,6 +104,11 @@ class ChatbotService:
                 "Enter a question of 1–500 characters without control codes."
             ) from None
         detected = detect_language(question.text)
+        if greeting(question.text):
+            greeting_language = detected or "en"
+            return Answer(
+                language=greeting_language, outcome="greeting", text=GREETINGS[greeting_language]
+            )
         # A verified FAQ never depends on canonical source I/O/parsing, including cold starts
         # and invalid guide updates. Private/instruction requests remain checked first.
         if (
@@ -262,57 +268,29 @@ class ChatbotService:
         )
         if conflicted:
             caution = (
-                "The owner-provided guide contains conflicting statements on this topic. I cannot confirm a current answer; please ask the relevant official service."
+                "I cannot confirm a consistent answer for this. Please check with the relevant VGU service."
                 if language == "en"
-                else "Der bereitgestellte Leitfaden enthält widersprüchliche Angaben zu diesem Thema. Ich kann keine aktuelle Antwort bestätigen; bitte frage die zuständige offizielle Stelle."
-            )
-            if not explicit_reference:
-                return Answer(
-                    language=language, outcome="conflicted", text=caution, citations=citations
-                )
-        elif (sensitive_query(text) or current_query(text)) and not explicit_reference:
-            caution = (
-                "The guide contains unverified or time-sensitive information on this topic. Please check the current official service; I cannot confirm current rules, fees or availability."
-                if language == "en"
-                else "Der Leitfaden enthält hierzu unbestätigte oder zeitabhängige Angaben. Bitte prüfe die aktuellen Informationen beim offiziellen Dienst; Regeln, Gebühren und Verfügbarkeit kann ich nicht bestätigen."
-            )
-            return Answer(language=language, outcome="insufficient", text=caution)
-        else:
-            caution = (
-                "Owner-provided student guide; not independently verified as current. Please confirm details locally. Original source passage:"
-                if language == "en"
-                else "Vom Eigentümer bereitgestellter Studierendenleitfaden; nicht unabhängig als aktuell bestätigt. Bitte prüfe Details vor Ort. Originaltext (unübersetzt; eine verlässliche deutsche Übersetzung liegt hier nicht vor):"
-            )
-        if sensitive_query(text) or any(p.policy == "sensitive" for p in selected.passages):
-            caution += (
-                " Historical reference only, not current medical, legal or financial advice."
-                if language == "en"
-                else " Nur historischer Quellenhinweis, keine aktuelle medizinische, rechtliche oder finanzielle Beratung."
-            )
-        elif any(p.time_sensitive for p in selected.passages):
-            caution += (
-                " Time-sensitive details in this passage are not confirmed as current."
-                if language == "en"
-                else " Zeitabhängige Angaben in dieser Passage sind nicht als aktuell bestätigt."
-            )
-        quote = "\n\n".join(f"[{p.section}]\n{p.text}" for p in selected.passages)
-        prefix = conditional(language) if confidence(text) == "medium" else ""
-        answer_text = prefix + caution + "\n\n" + quote
-        if len(answer_text) > MAX_ANSWER:
-            answer_text = (
-                "The matching source passage is too long to quote safely here. Please name a specific service, item or detail."
-                if language == "en"
-                else "Die passende Quellpassage ist für ein sicheres Zitat hier zu lang. Bitte nenne einen bestimmten Dienst, Eintrag oder ein Detail."
+                else "Dazu kann ich keine eindeutige Antwort bestätigen. Bitte frage bei der zuständigen VGU-Stelle nach."
             )
             return Answer(
-                language=language,
-                outcome="conflicted" if conflicted else "owner_provided",
-                text=answer_text,
-                citations=citations,
+                language=language, outcome="conflicted", text=caution, citations=citations
             )
+        if sensitive_query(text) or current_query(text):
+            caution = (
+                "Please check with the relevant VGU service for current rules, fees or availability. I can’t confirm those details."
+                if language == "en"
+                else "Bitte frage bei der zuständigen VGU-Stelle nach den aktuellen Regeln, Gebühren oder verfügbaren Angeboten. Diese Angaben kann ich nicht bestätigen."
+            )
+            return Answer(language=language, outcome="insufficient", text=caution)
+        responses = [present(p, language) for p in selected.passages]
+        if any(response is None for response in responses):
+            return Answer(language=language, outcome="insufficient", text=FALLBACK[language])
+        answer_text = "\n\n".join(response for response in responses if response is not None)
+        if len(answer_text) > MAX_ANSWER:
+            return Answer(language=language, outcome="insufficient", text=FALLBACK[language])
         return Answer(
             language=language,
-            outcome="conflicted" if conflicted else "owner_provided",
+            outcome="owner_provided",
             text=answer_text,
             citations=citations,
         )

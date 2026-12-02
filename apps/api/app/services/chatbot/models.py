@@ -159,6 +159,7 @@ class Answer(Contract):
     language: Literal["en", "de", "und"]
     outcome: Literal[
         "answer",
+        "greeting",
         "historical_reference",
         "owner_provided",
         "conflicted",

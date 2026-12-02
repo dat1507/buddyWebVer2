@@ -12,7 +12,6 @@ from pathlib import Path
 import pytest
 
 from app.schemas.chatbot import public_answer
-from app.services.chatbot.intents import conditional
 from app.services.chatbot.knowledge import load_knowledge
 from app.services.chatbot.owner_source import (
     CANONICAL_SOURCE,
@@ -60,7 +59,9 @@ EXAMPLES = [
 
 
 @pytest.mark.parametrize(("question", "language"), EXAMPLES)
-def test_natural_intents_quote_source_not_vocabulary(question: str, language: str) -> None:
+def test_natural_intents_present_supported_answers_with_internal_provenance(
+    question: str, language: str
+) -> None:
     service = ChatbotService()
     answer = service.ask(question)
     assert answer.outcome == "owner_provided" and answer.language == language
@@ -72,7 +73,8 @@ def test_natural_intents_quote_source_not_vocabulary(question: str, language: st
     assert snap is not None
     for citation in answer.citations:
         passage = next(p for p in snap.passages if p.id == citation.entry_id)
-        assert passage.text in answer.text
+        assert "Original source" not in answer.text
+        assert "[Laundry]" not in answer.text
         assert passage.policy == "owner_provided"
         assert citation.provenance is not None
         assert citation.provenance.sha256 == snap.version
@@ -82,9 +84,10 @@ def test_natural_intents_quote_source_not_vocabulary(question: str, language: st
     assert len(answer.text) <= 1800
     if question in ("eat", "food", "hungry", "restaurant", "laundry", "Wäscherei", "Essen"):
         assert language in {"en", "de"}
-        assert answer.text.startswith(conditional(language))
+        assert "source" not in answer.text.casefold()
     if language == "de":
-        assert "unübersetzt" in answer.text
+        assert "unübersetzt" not in answer.text
+        assert "Street food locations" not in answer.text
     payload = public_answer(answer).model_dump(mode="json")
     assert payload["sources"][0]["provenance"]["filename"] == "systemPrompt.txt"
     assert "apps/" not in str(payload) and "C:" not in str(payload)
@@ -147,8 +150,8 @@ def test_conflicts_are_not_silently_resolved(question: str) -> None:
 def test_historical_sensitive_quote_is_explicitly_limited() -> None:
     answer = ChatbotService().ask("What does the guide say about passport validity?")
     assert answer.outcome == "conflicted"
-    assert "12 months" in answer.text and "6 months" in answer.text
-    assert "not current medical, legal or financial advice" in answer.text
+    assert "12 months" not in answer.text and "6 months" not in answer.text
+    assert "Please check" in answer.text
 
 
 def test_supplementary_verified_knowledge_precedence_and_general_intents() -> None:
@@ -326,15 +329,16 @@ def test_long_source_passage_remains_a_cited_reference(tmp_path: Path) -> None:
         + "on the roof.\n",
     )
     answer = ChatbotService(source_path=path).ask("Where is the observatory?")
-    assert answer.outcome == "owner_provided" and answer.citations
-    assert "too long" in answer.text and len(answer.text) <= 1800
+    assert answer.outcome == "insufficient" and not answer.citations
+    assert len(answer.text) <= 1800
 
 
 def test_multi_part_source_answers_deduplicate_and_bound_citations() -> None:
     service = ChatbotService()
     answer = service.ask("Where can I eat? Where can I eat?")
     assert answer.outcome == "owner_provided" and len(answer.citations) == 1
-    assert answer.text.count("Original source passage:") == 1
+    assert answer.text.count("street-food") == 1
+    assert "Original source passage" not in answer.text
     answer = service.ask(
         "How long must my passport be valid? Where is the laundry service? How do I register?"
     )
@@ -386,4 +390,4 @@ def test_oversized_conflicting_reference_preserves_conflict_status(tmp_path: Pat
     assert result.status == "conflicted" and result.supported
     assert len(result.sources) == 2
     assert all(source.verification_status == "conflicted" for source in result.sources)
-    assert "too long" in result.answer and len(result.answer) <= 1800
+    assert "cannot confirm" in result.answer and len(result.answer) <= 1800

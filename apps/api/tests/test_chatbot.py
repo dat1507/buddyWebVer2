@@ -95,7 +95,7 @@ def test_unknown_or_unsafe_overlap_abstains(question: str) -> None:
         assert answer.citations == ()
 
 
-@pytest.mark.parametrize("text", ["VGU", "Buddy", "library", "Hallo", "Bonjour", "你好", "EN/DE"])
+@pytest.mark.parametrize("text", ["VGU", "Buddy", "library", "Bonjour", "你好", "EN/DE"])
 def test_ambiguous_or_unsupported_language_offers_en_de(text: str) -> None:
     # Isolated original FAQ fixture retains its original language-selection contract.
     answer = ChatbotService(ENTRIES).ask(text)

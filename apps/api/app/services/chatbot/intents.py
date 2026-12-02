@@ -138,7 +138,7 @@ FILLER = STOP_WORDS | words(
     "there somewhere anywhere any around near nearby outside inside place places located looking look want need would like some something mention mentions guide previous historical source student campus vgu can have has habe einen etwas nähe nahe außerhalb innerhalb beim brauche möchte ort orten leitfaden studienführer studierendenleitfaden sagt nennt erwähnt irgendwelche irgendwo um gibt es"
 )
 FILLER = FILLER | words(
-    "service services be must long much lange viel viele habe haben einen einem einer mentioned information details tell show does say facility facilities please gern gerne kannst kann man"
+    "hi hello hey hallo service services be must long much lange viel viele habe haben einen einem einer mentioned information details tell show does say facility facilities please gern gerne kannst kann man"
 )
 FILLER = FILLER - {"campus"}  # Keep campus available when it is the only identifiable topic.
 TYPO = {
@@ -248,8 +248,4 @@ def reference_query(text: str) -> bool:
 
 
 def conditional(language: Language) -> str:
-    return (
-        "If you mean this topic, the available source says:\n\n"
-        if language == "en"
-        else "Falls du dieses Thema meinst, steht in der verfügbaren Quelle:\n\n"
-    )
+    return "If this is what you mean:\n\n" if language == "en" else "Falls du das meinst:\n\n"

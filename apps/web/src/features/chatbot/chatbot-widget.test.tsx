@@ -97,7 +97,8 @@ describe('chatbot independent-question UI', () => {
     const panel = await open()
     expect(panel).not.toHaveAttribute('aria-modal')
     expect(screen.getByRole('textbox')).toHaveFocus()
-    expect(screen.getByText(/Each question is answered separately/)).toBeVisible()
+    expect(screen.getByText('Hi there! 👋')).toBeVisible()
+    expect(screen.queryByText(/owner-provided|source status|FAQs &/i)).not.toBeInTheDocument()
     fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Escape' })
     expect(screen.queryByRole('region', { name: 'VGU Buddy Assistant' })).not.toBeInTheDocument()
     await waitFor(() =>
@@ -105,15 +106,15 @@ describe('chatbot independent-question UI', () => {
     )
   })
 
-  it('renders ordered turns, safe citations and preserves completed messages after close/reopen', async () => {
+  it('renders ordered turns without source controls and preserves completed messages after close/reopen', async () => {
     render(<Widget />)
     await open()
     send('First question?')
     await screen.findByText(answer.answer)
     expect(screen.getByRole('log')).toHaveAttribute('aria-live', 'polite')
     expect(screen.getByRole('log')).toHaveAttribute('tabindex', '0')
-    fireEvent.click(screen.getByText('1 source'))
-    expect(screen.getByText(/website-register/)).toBeVisible()
+    expect(screen.queryByText('1 source')).not.toBeInTheDocument()
+    expect(screen.queryByText(/website-register/)).not.toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
     fetch.mockImplementationOnce(async () =>
       json({ ...answer, answer: 'Zweite Backend-Antwort.', language: 'de' }),
@@ -147,11 +148,8 @@ describe('chatbot independent-question UI', () => {
     send()
     expect(await screen.findByText('<img src=x onerror=alert(1)>')).toBeVisible()
     expect(document.querySelector('.chatbot-answer img')).toBeNull()
-    fireEvent.click(screen.getByText('1 source'))
-    const link = screen.getByRole('link', { name: /VGU/ })
-    expect(link).toHaveAttribute('href', 'https://vgu.edu.vn/')
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer')
-    expect(link).toHaveAttribute('referrerpolicy', 'no-referrer')
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(document.querySelector('details')).toBeNull()
   })
 
   it('validates blank/long input, Shift+Enter and composition without sending', async () => {
@@ -183,7 +181,7 @@ describe('chatbot independent-question UI', () => {
     render(<Widget />)
     await open()
     send()
-    expect(screen.getByText('Looking up public information…')).toBeVisible()
+    expect(screen.getByText('One moment, let me check.')).toBeVisible()
     const textbox = screen.getByRole('textbox')
     fireEvent.keyDown(textbox, { key: 'Enter' })
     fireEvent.keyDown(textbox, { key: 'Enter' })
@@ -301,7 +299,7 @@ describe('chatbot independent-question UI', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Frage senden' }))
     const reply = await screen.findByText(answer.answer)
     expect(reply.parentElement).toHaveAttribute('lang', 'en')
-    expect(screen.getByText(/Jede Frage wird einzeln beantwortet/)).toBeVisible()
+    expect(screen.queryByText(/Jede Frage wird einzeln beantwortet/)).not.toBeInTheDocument()
   })
 
   it('uses modal semantics, isolation, scroll lock and focus wrapping only on mobile', async () => {
@@ -405,12 +403,11 @@ describe('chatbot independent-question UI', () => {
     },
   )
 
-  it('renders the real historical contract with qualification and no false verification date', async () => {
+  it('keeps historical source classifications out of the interface', async () => {
     fetch.mockImplementationOnce(async () =>
       json({
         ...answer,
-        answer:
-          'The previous student guide mentions EVA Laundry. Current availability has not been confirmed.',
+        answer: 'You can do your laundry at EVA.',
         status: 'historical_reference',
         sources: [
           {
@@ -426,13 +423,12 @@ describe('chatbot independent-question UI', () => {
     render(<Widget />)
     await open()
     send('Where is the laundry service?')
-    expect(await screen.findByText(/Current availability has not been confirmed/)).toBeVisible()
-    expect(screen.getByText('Historical reference — current status unconfirmed')).toBeVisible()
-    fireEvent.click(screen.getByText('1 source'))
-    expect(screen.getByText('Previous student guide (systemPrompt.txt)')).toBeVisible()
-    expect(screen.getByText(/legacy-laundry · Not currently verified/)).toBeVisible()
-    expect(screen.queryByText(/Verified/)).not.toBeInTheDocument()
+    expect(await screen.findByText('You can do your laundry at EVA.')).toBeVisible()
+    expect(
+      screen.queryByText(/historical|unconfirmed|legacy-laundry|source/i),
+    ).not.toBeInTheDocument()
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(document.querySelector('details')).toBeNull()
   })
   it('does not move focus when the initially closed optional widget mounts', async () => {
     vi.useFakeTimers()
@@ -447,13 +443,13 @@ describe('chatbot independent-question UI', () => {
     outside.remove()
   })
   it.each(['owner_provided', 'conflicted'])(
-    'renders canonical %s qualification and version/line citation safely',
+    'hides canonical %s metadata while showing the answer',
     async (status) => {
       fetch.mockImplementationOnce(async () =>
         json({
           ...answer,
           status,
-          answer: 'Conditional fixture interpretation. Original source passage follows.',
+          answer: 'A useful campus answer.',
           sources: [
             {
               entry_id: 'owner-' + 'a'.repeat(20),
@@ -475,19 +471,12 @@ describe('chatbot independent-question UI', () => {
       render(<Widget />)
       await open()
       send('Fixture topic?')
-      expect(await screen.findByText(/Conditional fixture interpretation/)).toBeVisible()
+      expect(await screen.findByText('A useful campus answer.')).toBeVisible()
       expect(
-        screen.getByText(
-          status === 'conflicted'
-            ? 'Conflicting source information'
-            : 'Owner-provided guide — current status unconfirmed',
-        ),
-      ).toBeVisible()
-      fireEvent.click(screen.getByText('1 source'))
-      expect(screen.getByText('Owner-provided guide (systemPrompt.txt)')).toBeVisible()
-      expect(screen.getByText(/Lines 10–12 · Source bbbbbbbbbbbb/)).toBeVisible()
+        screen.queryByText(/source|guide|unconfirmed|Lines 10|bbbbbbbbbbbb/i),
+      ).not.toBeInTheDocument()
+      expect(document.querySelector('details')).toBeNull()
       expect(screen.queryByRole('link')).not.toBeInTheDocument()
-      expect(screen.queryByText(/Verified on/)).not.toBeInTheDocument()
     },
   )
   it('renders question, answer and citation markup as text without executing HTML', async () => {
@@ -511,9 +500,40 @@ describe('chatbot independent-question UI', () => {
     send(question)
     expect(await screen.findByText(reply)).toBeVisible()
     expect(screen.getByText(question)).toBeVisible()
-    fireEvent.click(screen.getByText('1 source'))
-    expect(screen.getByRole('link', { name: /synthetic/ })).toHaveTextContent(title)
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByText(title)).not.toBeInTheDocument()
     expect(document.querySelector('script[data-chatbot-injection]')).toBeNull()
     expect(document.querySelector('.chatbot-message img')).toBeNull()
+  })
+  it('accepts a friendly greeting without fabricated evidence', async () => {
+    fetch.mockImplementationOnce(async () =>
+      json({
+        ...answer,
+        answer: 'Hi there! How can I help?',
+        status: 'greeting',
+        supported: false,
+        sources: [],
+      }),
+    )
+    render(<Widget />)
+    await open()
+    send('hi can you help me')
+    expect(await screen.findByText('Hi there! How can I help?')).toBeVisible()
+    expect(screen.queryByText(/couldn.t read/i)).not.toBeInTheDocument()
+  })
+
+  it('shows a German welcome and German request errors on an English page', async () => {
+    await i18n.changeLanguage('de')
+    render(<Widget />)
+    fireEvent.click(screen.getByRole('button', { name: 'VGU Buddy Assistant öffnen' }))
+    expect(await screen.findByText('Hallo! 👋')).toBeVisible()
+    await act(async () => {
+      await i18n.changeLanguage('en')
+    })
+    fetch.mockImplementationOnce(async () => json({}, 503))
+    send('hallo, kannst du mir helfen?')
+    expect(
+      await screen.findByText(i18n.getFixedT('de')('chatbot.errors.unavailable')),
+    ).toBeVisible()
   })
 })

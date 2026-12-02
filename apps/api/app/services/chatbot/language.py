@@ -14,12 +14,12 @@ def words(text: str) -> frozenset[str]:
 
 EN_MARKERS = words(
     "what how where when which who can does do is are the my I me help please "
-    "register verify send view find join about hours price cost need available"
+    "register verify send view find join about hours price cost need available hi hello hey"
 )
 DE_MARKERS = words(
     "was wie wo wann welche wer kann können funktioniert ist sind der die das ein eine "
     "mein meine ich mir bitte hilfe anmelden registrieren bestätigen senden ansehen "
-    "finden gibt teilnehmen über öffnungszeiten preis kostet brauche verfügbar"
+    "finden gibt teilnehmen über öffnungszeiten preis kostet brauche verfügbar hallo kannst helfen guten tag"
 )
 
 
