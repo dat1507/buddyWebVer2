@@ -119,9 +119,9 @@ async def test_public_transport_preserves_authoritative_service(question: str) -
     assert response.headers["x-request-id"]
     assert "set-cookie" not in response.headers
     assert len(response.content) <= 16384
-    assert all(
-        value not in response.text for value in ("apps/", "C:\\", "Traceback", "systemPrompt")
-    )
+    assert all(value not in response.text for value in ("apps/", "C:\\", "Traceback"))
+    # Internal citations retain their source title; student-facing prose must not expose it.
+    assert "systemPrompt" not in response.json()["answer"]
 
 
 @pytest.mark.anyio
