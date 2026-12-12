@@ -179,12 +179,12 @@ async def _seed_source(engine: AsyncEngine) -> dict[str, UUID]:
             text(
                 "INSERT INTO app_private.student_profiles "
                 "(id, user_id, full_name, display_name, student_type, nationality, major, "
-                "study_year, bio, availability, preferences, matching_opt_in, "
+                "study_year, bio, preferences, matching_opt_in, "
                 "onboarding_completed_at, created_at) VALUES "
                 "(:profile_one, :user_one, 'Student One', 'One', 'VIETNAMESE', 'Vietnamese', "
-                "'CS', 3, 'Backup one', '{}'::jsonb, '{}'::jsonb, true, :now, :now), "
+                "'CS', 3, 'Backup one', '{}'::jsonb, true, :now, :now), "
                 "(:profile_two, :user_two, 'Student Two', 'Two', 'INTERNATIONAL', 'German', "
-                "'Business', 2, 'Backup two', '{}'::jsonb, '{}'::jsonb, true, :now, :now)"
+                "'Business', 2, 'Backup two', '{}'::jsonb, true, :now, :now)"
             ),
             {**ids, "now": NOW},
         )
@@ -283,11 +283,11 @@ async def _seed_source(engine: AsyncEngine) -> dict[str, UUID]:
                 "accepted_invitation_id, semester_id, score, score_breakdown, activated_at, "
                 "created_at) VALUES "
                 "(:match, :user_one, :user_two, :profile_one, :profile_two, 'ACTIVE', "
-                ":invitation, :semester, 87, CAST(:score_breakdown AS jsonb), :responded, :now)"
+                ":invitation, :semester, 100, CAST(:score_breakdown AS jsonb), :responded, :now)"
             ),
             {
                 **ids,
-                "score_breakdown": '{"interest":87}',
+                "score_breakdown": '{"interests":{"similarity":1,"weight":40,"points":40},"activities":{"similarity":1,"weight":35,"points":35},"major":{"similarity":1,"weight":20,"points":20},"languages":{"similarity":1,"weight":5,"points":5}}',
                 "responded": NOW + timedelta(hours=1),
                 "now": NOW,
             },

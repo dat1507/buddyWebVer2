@@ -1,3 +1,17 @@
+Task05 closeout: 277/277 unique task-index paths and focused document links PASS.
+
+## 2026-12-11 - Task05 migration and recovery acceptance
+
+PASS:85 focused tests/6 files (12.70s); PostgreSQL17.11 integration1 scenario (54.92s), two
+isolated upgrade/recovery rehearsals, actual new-head Semester backup/restore lifecycle and
+Alembic metadata checks. PASS:strict CI-scope mypy353 files (`app alembic tests`), Ruff lint/format8,
+diff whitespace, preserved historical migrations/frontend/config/dependency/protected runtime.
+Exploratory mypy entire directory found2 existing annotation errors in unchanged review script,
+outside CI scope; not a full-directory PASS. No hosted staging or real-data recovery claimed.
+Task-only PostgreSQL stopped. Production-status and legacy archive unchanged.
+[Task05 result](../project-knowledge/AVAILABILITY_REMOVAL_TASK_05_RESULT.md).
+[Recovery](../operations/availability-removal-recovery.md).
+
 ## 2026-12-11 - Task04 and Task03 closeout
 
 PASS:547 focused backend/29files;final guide9;strict mypy350;Ruff lint/format10;whitespace;

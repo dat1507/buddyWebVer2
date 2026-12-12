@@ -9,18 +9,18 @@ No release action or Production mutation is authorized by a readiness request.
 | Gate | Current evidence / requirement |
 | --- | --- |
 | Task01 assessment | Complete; preservation and recovery dependencies identified |
-| Task02 matching engine | Local matching verified; stored five-signal snapshots still incompatible |
+| Task02 matching engine | Local matching verified; legacy snapshots require the verified Task05 migration before rollout |
 | Task03 frontend | DONE - LOCAL FRONTEND VERIFIED;136 focused and1001 full frontend tests/static/build pass on cached dependencies; owner16/16matrixPASS |
 | Task04 backend/API | DONE - LOCAL BACKEND/API VERIFIED;547 focused tests, guide9, mypy350 and Ruff PASS |
-| Task05 schema and data | Not started; mandatory conversion of all legacy score snapshots, removal of physical schedule column/check, isolated upgrade/recovery and Semester backup compatibility |
+| Task05 schema and data | DONE - LOCAL MIGRATION/RECOVERY VERIFIED;85 focused tests, PostgreSQL integration1 PASS, two isolated upgrades/recoveries and actual Semester lifecycle; hosted/real-data gates open |
 | Task06 regression | Not started; exact supported dependencies, backend/Pillow issue, migrated-data/API/browser/security/cross-feature checks must pass |
 | Task07 reconciliation | Not started; current architecture/API/database/user flows, inventory and final evidence must agree |
 | Release preflight | Exact candidate hosted CI, refreshed read-only environment evidence, verified protected backup/recovery owner, compatible rollout and rollback plan |
 | Production release | Separate explicit authorization after a concrete reviewed candidate; coordinated migration/backend/frontend and bounded smoke |
 
-Finishing Task04 alone does not make this candidate deployable. Existing Match snapshots are
-currently rejected by the new four-signal reader until Task05 converts them; deploying early
-would break existing Buddy reads. Removing a column also requires protected recovery data;
+Finishing Task05 locally does not make this candidate deployable. Unmigrated Match snapshots
+are rejected by the four-signal reader; apply the verified conversion in the approved coordinated
+rollout before reopening application access. Removing a column also requires protected recovery data;
 a schema downgrade cannot recreate removed schedules or original scores.
 
 ## Meaning of ready
@@ -42,3 +42,5 @@ These are local/operator results, not exact-lockfile CI or a physical-device/ful
 
 This record contains no new Production observations. Preserve the existing dated Production
 status and do not interpret older backup waivers as approval for this destructive migration.
+
+Task05 [result](AVAILABILITY_REMOVAL_TASK_05_RESULT.md) and [recovery preflight](../operations/availability-removal-recovery.md) record local evidence and remaining real-environment gates.

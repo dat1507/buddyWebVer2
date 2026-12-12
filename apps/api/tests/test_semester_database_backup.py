@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from contextlib import AbstractAsyncContextManager
 from datetime import UTC, datetime
 from pathlib import Path
@@ -416,3 +417,43 @@ async def test_copy_adapter_sanitizes_connection_failures(
         )
     assert str(raised.value) == "Database backup connection failed."
     assert secret not in str(raised.value)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("incompatible", ["head", "columns"])
+async def test_availability_removal_rejects_old_head_or_column_manifest_before_copy(
+    tmp_path: Path,
+    incompatible: str,
+) -> None:
+    source = _FakePostgresConnection(alembic_head="0028_remove_availability")
+    target = _FakePostgresConnection(target=True, alembic_head="0028_remove_availability")
+    connections = iter((source, target))
+
+    async def connect(_settings: BackupDatabaseSettings) -> Any:
+        return next(connections)
+
+    adapter = PostgresBinaryCopyBackupAdapter(_settings(), connection_factory=connect)
+    package = await adapter.export(
+        backup_id=uuid4(),
+        source_semester_id=uuid4(),
+        source_boundary_at=NOW,
+        artifact_location="private://artifact",
+        workspace=tmp_path / "export",
+    )
+    payload = package.manifest.model_dump(mode="json")
+    if incompatible == "head":
+        payload["compatibility"]["required_alembic_head"] = "0027_site_theme_tet"
+    else:
+        profile = next(
+            table for table in payload["tables"] if table["table_name"] == "student_profiles"
+        )
+        assert "availability" not in profile["columns"]
+        profile["columns"].append("availability")
+    content = json.dumps(payload).encode()
+    with pytest.raises(DatabaseBackupValidationError, match="incompatible"):
+        await adapter.restore_for_rehearsal(
+            manifest_content=content,
+            artifact_path=package.artifact_path,
+            expected_manifest_checksum=hashlib.sha256(content).hexdigest(),
+        )
+    assert target.copied_to == []

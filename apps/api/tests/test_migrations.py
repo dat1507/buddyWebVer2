@@ -63,7 +63,7 @@ def test_alembic_script_directory_is_loadable() -> None:
     )
 
     assert Path(script_directory.dir).resolve() == PROJECT_ROOT / "alembic"
-    assert script_directory.get_heads() == ["0027_site_theme_tet"]
+    assert script_directory.get_heads() == ["0028_remove_availability"]
     assert user_revision is not None
     assert user_revision.down_revision == "0001_private_app_schema"
     assert refresh_revision is not None
@@ -121,7 +121,7 @@ def test_offline_upgrade_renders_private_schema_boundary(
     get_migration_database_settings.cache_clear()
 
     try:
-        command.upgrade(migration_config(), "head", sql=True)
+        command.upgrade(migration_config(), "0027_site_theme_tet", sql=True)
     finally:
         get_migration_database_settings.cache_clear()
 
@@ -350,7 +350,7 @@ def test_alembic_cli_reads_pyproject_configuration() -> None:
             "-c",
             "pyproject.toml",
             "upgrade",
-            "head",
+            "0027_site_theme_tet",
             "--sql",
         ],
         cwd=PROJECT_ROOT,

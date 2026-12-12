@@ -1,3 +1,25 @@
+## 2026-12-11 - Task05 locally verified
+
+TASK_ID: NONE. AVAILABILITY-REMOVAL-005 DONE - LOCAL MIGRATION/RECOVERY VERIFIED.
+85 focused tests; PostgreSQL17.11 integration1 PASS54.92s, two isolated upgrade/recovery rehearsals,
+actual new-head Semester lifecycle and Alembic metadata checks; Ruff8 PASS. Task-only cluster stopped.
+Continue in `.local/availability-implementation`, feature/remove-availability-restructure-matching.
+Original root runtime/user work preserved. No Production/remote DB/provider/push/merge/deploy.
+Next executable task: Task06 exact dependencies/Pillow/full migrated-system regression, pending
+owner selection. Tasks06/07, hosted staging/CI and real protected backup/recovery remain open.
+NOT READY TO PUBLISH. Task05 downgrade restores schema only, never original values.
+[Task05 result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_05_RESULT.md).
+[Recovery](docs/operations/availability-removal-recovery.md).
+
+## 2026-12-11 - Task05 assigned
+
+TASK_ID: AVAILABILITY-REMOVAL-005. IN PROGRESS - owner selected next implementation task.
+Continue in `.local/availability-implementation`, feature/remove-availability-restructure-matching,
+Task04 baseline9b7638a. Implement migration/converter and test synthetic data in fresh disposable
+loopback PostgreSQL only. No Production/remote DB/data export/provider/push/merge/deploy.
+Current local migration head0027; preserve historical migrations, unrelated data and security.
+[Task](docs/implementation/tasks/AVAILABILITY-REMOVAL-005.md).
+
 ## 2026-12-11 - Tasks03/04 locally complete; stop before Task05
 
 TASK_ID: NONE. Task03 DONE - LOCAL FRONTEND VERIFIED; Task04 DONE - LOCAL BACKEND/API VERIFIED.

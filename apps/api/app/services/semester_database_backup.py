@@ -835,6 +835,9 @@ class PostgresBinaryCopyBackupAdapter:
         )
         if not compatible_head:
             raise DatabaseBackupValidationError("Target migration head is incompatible.")
+        for table in manifest.tables:
+            if table.columns != _table_columns(table.table_name):
+                raise DatabaseBackupValidationError("Backup column contract is incompatible.")
         existing_students = await connection.fetchval(
             "SELECT count(*) FROM app_private.users WHERE role = 'USER'"
         )
