@@ -51,6 +51,9 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev
 
+      - name: Audit development tooling for high and critical advisories
+        run: npm audit --audit-level=high
+
   backend:
     name: Backend
     runs-on: ubuntu-latest
