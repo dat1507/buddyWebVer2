@@ -1,3 +1,8 @@
+**2026-12-11 local candidate update:** [four-signal contract](../AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md) supersedes older
+profile/schedule/scoring descriptions for the local removal candidate. Code head0028 and local regression are
+verified;Task06 exact-environment gates and final Task07 acceptance remain open. This does not
+claim a Production rollout. Older audit/deployment statements below retain their dated scope.
+
 # Testing and evidence
 
 Tests prove the scenario and environment actually exercised. A unit test cannot establish
@@ -31,7 +36,7 @@ tests merely to update this knowledge base.
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Auth/session          | Invalid CSRF, wrong role, refresh reuse, logout/reload and private-cache clearing                                                                          |
 | Profile               | Stale version, missing/incomplete profile, ready avatar ownership, ACTIVE type lock                                                                        |
-| Recommendations       | Exact weights, empty sets, normalized custom values, timezone overlap, deterministic ties/capacity and both ACTIVE pair orientations                       |
+| Recommendations       | Exact weights, empty sets, normalized custom values, missing optional signals, deterministic ties/capacity and both ACTIVE pair orientations                       |
 | Invitations           | Duplicate sends, expiry at action time, recipient-only accept, concurrent accept and atomic conversation/outbox                                            |
 | Chat                  | IDOR, retry identity, disconnect/REST recovery, read markers, unread hints and expiry cleanup                                                              |
 | Events                | DRAFT/deleted exclusion, CANCELLED detail versus slider, null schedule, legacy MEMBERS eligibility, ready owned cover, stale 409 and optional registration |

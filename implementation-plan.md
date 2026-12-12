@@ -1,3 +1,26 @@
+## 2026-12-11 - Task07 documentation implemented; final gates open
+
+TASK_ID: AVAILABILITY-REMOVAL-007. IN PROGRESS - LOCAL DOCS / FINAL ACCEPTANCE BLOCKED.
+Current architecture/API/database/workflow/knowledge explanations reconciled to four signals;
+completed history preserved. Source baseline d90b91a; docs-only changes in the feature repo.
+Task06 stays IN PROGRESS: four Python/11 frontend version mismatches, audits/hosted gates OPEN.
+Its1978 backend/1001 frontend/8 PostgreSQL PASS are retained, not rerun. Real recovery-runtime
+compatibility is separate from exact data restore; new source-review clarification recorded.
+Original root runtime/user work preserved. No apps/,supabase/,configuration/DB/Production/provider/
+secret/account/dependency/push/merge/deploy change. NOT READY TO PUBLISH.
+[Task07 result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_07_RESULT.md).
+[Current contract](docs/project-knowledge/AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md).
+
+## 2026-12-11 - Task07 documentation preparation assigned
+
+TASK_ID: AVAILABILITY-REMOVAL-007. IN PROGRESS - OWNER-SELECTED DOCUMENTATION PREPARATION.
+Owner requested the next task. Prepare current documentation/final reconciliation independently;
+Task06 exact-lock/audit/hosted gates remain OPEN and block final Task07 acceptance/release.
+Baseline:d90b91a in `.local/availability-implementation`,existing feature branch. Documentation
+only:do not change apps/,supabase/,runtime configuration,DB/Production/providers or dependencies.
+Preserve original root work and completed history. No push/merge/deploy. NOT READY TO PUBLISH.
+[Task07](docs/implementation/tasks/AVAILABILITY-REMOVAL-007.md).
+
 ## 2026-12-11 - Task06 local regression verified; exact-environment gates open
 
 TASK_ID: AVAILABILITY-REMOVAL-006. IN PROGRESS - LOCAL REGRESSION PASS / EXACT GATES OPEN.

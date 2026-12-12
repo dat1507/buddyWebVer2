@@ -1,3 +1,14 @@
+## 2026-12-11 - Task07 local documentation verification
+
+PASS: 113 matching tracked paths classified;138 new-document local links per checkout and
+added/targeted candidate links checked;feature279/279 and root264/264 task-index paths.
+754 protected feature files and606 original-checkout files SHA256 byte-identical;historical
+migrations/Production/archive preserved;recovery record changed by appended dated clarification.
+Documented source weights/52.5-to53 example, removed stale tutorial claims,docs-only scope,
+focused Markdown formatting and whitespace PASS. No runtime suite repeated or new Production
+observation. Task06/exact-lock/audit/hosted/recovery final gates OPEN;Task07 remains IN PROGRESS.
+[Task07 review](../project-knowledge/AVAILABILITY_REMOVAL_TASK_07_RESULT.md).
+
 Task06 closeout: 278/278 unique task-index paths and focused links PASS.
 
 ## 2026-12-11 - Task06 final local verification

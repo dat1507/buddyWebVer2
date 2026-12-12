@@ -1,3 +1,8 @@
+**2026-12-11 local candidate update:** [four-signal contract](AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md) supersedes older
+profile/schedule/scoring descriptions for the local removal candidate. Code head0028 and local regression are
+verified;Task06 exact-environment gates and final Task07 acceptance remain open. This does not
+claim a Production rollout. Older audit/deployment statements below retain their dated scope.
+
 # BuddyWebv2 technical knowledge base
 
 2026-11-03 incremental scope: [Phase3.5.1 chatbot integration](chatbot/PHASE_3_5_1.md), local candidate on approvedc64; Production NO-GO. Historical global audit checkpoint below is unchanged.

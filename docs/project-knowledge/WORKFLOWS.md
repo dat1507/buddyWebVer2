@@ -1,6 +1,12 @@
+**2026-12-11 local candidate update:** [four-signal contract](AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md) supersedes older
+profile/schedule/scoring descriptions for the local removal candidate. Code head0028 and local regression are
+verified;Task06 exact-environment gates and final Task07 acceptance remain open. This does not
+claim a Production rollout. Older audit/deployment statements below retain their dated scope.
+
 # End-to-end implementation walkthroughs
 
-These describe baseline code. Acceptance and deployment qualifications are linked separately.
+These describe the local availability-removal candidate for profiles/matching;other workflows
+retain their dated baseline qualifications. This is not a Production acceptance record.
 Paths are intentionally focused so a learner can follow one workflow without rereading the plan.
 
 ## 1. Registration, login and verification
@@ -41,7 +47,8 @@ The server derives ownership from the session and returns the current version; u
 optimistic version checking. A stale editor receives a conflict instead of overwriting newer data.
 
 `student_profiles` belongs to `users`; catalog join tables and custom preferences store
-interests, activities and languages. Availability stores timezone-aware weekly slots.
+interests, activities and languages. The local candidate has no weekly schedule field;
+activities and matching opt-in remain independent profile controls.
 [Completion](../../apps/api/app/services/profile_completion.py) distinguishes being signed in
 from being complete/eligible. Matching opt-in and verified identity remain separate controls.
 Once an ACTIVE Match exists, changing `student_type` is blocked by the server to preserve
@@ -74,7 +81,7 @@ sequenceDiagram
   DB-->>Policy: Profiles excluding ACTIVE pair in either orientation
   Policy->>Policy: Score exactly, sort, paginate
   Policy-->>API: Safe DTOs and explanation
-  API-->>UI: Items, totals and reference week
+  API-->>UI: Items, totals and four-signal explanations
 ```
 
 Follow [use-recommendations](../../apps/web/src/features/matching/queries/use-recommendations.ts)
@@ -90,20 +97,18 @@ custom values contribute to bounded interest/language requirements. The query ex
 existing ACTIVE Match in either participant orientation. Pending invitations are not filtered
 by this new exclusion; sending/accepting still enforces its own invitation constraints.
 
-| Signal       | Weight | Similarity calculation                                           |
-| ------------ | ------ | ---------------------------------------------------------------- |
-| Interests    | 40     | Jaccard: intersection size / union size of normalized identities |
-| Activities   | 35     | Same set comparison                                              |
-| Availability | 15     | Intersection duration / union duration of merged UTC intervals   |
-| Languages    | 5      | Any shared catalog code or normalized custom identity gives 1    |
-| Major        | 5      | Normalized nonempty equality gives 1                             |
+| Signal | Weight | Similarity calculation |
+| --- | ---: | --- |
+| Interests |40 |Jaccard of normalized catalog/custom identity sets |
+| Activities |35 |Same set comparison |
+| Major / Study Program |20 |Normalized nonempty equality gives1 |
+| Languages |5 |Any shared catalog code or normalized custom identity gives1 |
 
-Missing signals score zero; weights are not renormalized. Example: interests 1/2, activities
-1, availability 1/2, shared language and different majors give
-`40×0.5 + 35×1 + 15×0.5 + 5×1 + 5×0 = 67.5`, displayed as 68. Fractions preserve exact
-ranking; half-up rounding is only for the displayed integer. Availability is evaluated for
-the UTC-calendar Monday reference week with each profile's timezone. Equal exact scores
-break ties by profile UUID integer for deterministic pagination.
+Missing signals score zero;weights are not renormalized. Example:interests1/4,activities1/2,
+shared language and matching majors give `40*0.25+35*0.5+20*1+5*1=52.5`,displayed53.
+Exact fractions preserve ranking;half-up rounding is for the displayed integer. Optional Major/
+Activities can be absent without changing weights. Equal exact scores break ties by profile UUID
+integer. There is no schedule comparison or reference week in this candidate.
 
 The bounded pool is at most 500; loading 501 detects capacity overflow and returns an error
 rather than silently omitting candidates. Default page size is 20, maximum 50. Scores and

@@ -85,3 +85,14 @@ compared through PostgreSQL parsing, while in-place metadata is compared exactly
 Local final result: 1 integration scenario PASS in54.92s on PostgreSQL17.11; disposable cluster
 stopped. Hosted staging, real backup/recovery owner, exact dependencies, Task06/07 and separate
 release authorization remain open. This document grants no database or Production permission.
+
+## 2026-12-11 - Task07 recovery-reader clarification
+
+Source review,not new environment acceptance:0028 accepts already-four-signal snapshots at the old
+head,and the isolated fixture intentionally includes one. Exact pre-migration data recovery can
+therefore restore rows that an older five-signal application cannot read. Neither head0027 nor
+schema downgrade proves old-code compatibility. Validate the entire protected recovery dataset
+with the intended recovery runtime before real rollback;prefer a forward fix when compatible
+original values do not exist. The recorded full/targeted restore proves data preservation and
+new-reader compatibility after re-upgrade,not every old-runtime/mixed-snapshot combination.
+[Current candidate contract](../project-knowledge/AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md).

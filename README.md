@@ -1,3 +1,8 @@
+**2026-12-11 local candidate update:** [four-signal contract](docs/project-knowledge/AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md) supersedes older
+profile/schedule/scoring descriptions for the local removal candidate. Code head0028 and local regression are
+verified;Task06 exact-environment gates and final Task07 acceptance remain open. This does not
+claim a Production rollout. Older audit/deployment statements below retain their dated scope.
+
 # VGU Buddy
 
 ## Overview

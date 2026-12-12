@@ -14,7 +14,7 @@ No release action or Production mutation is authorized by a readiness request.
 | Task04 backend/API | DONE - LOCAL BACKEND/API VERIFIED;547 focused tests, guide9, mypy350 and Ruff PASS |
 | Task05 schema and data | DONE - LOCAL MIGRATION/RECOVERY VERIFIED;85 focused tests, PostgreSQL integration1 PASS, two isolated upgrades/recoveries and actual Semester lifecycle; hosted/real-data gates open |
 | Task06 regression | IN PROGRESS;1978 backend,1001 frontend and8 migrated PostgreSQL PASS;static/build PASS;four Python/11 frontend version mismatches and audit/hosted gates open |
-| Task07 reconciliation | Not started; current architecture/API/database/user flows, inventory and final evidence must agree |
+| Task07 reconciliation | Local documentation implemented and reconciled; final acceptance BLOCKED by Task06/exact-environment and release gates |
 | Release preflight | Exact candidate hosted CI, refreshed read-only environment evidence, verified protected backup/recovery owner, compatible rollout and rollback plan |
 | Production release | Separate explicit authorization after a concrete reviewed candidate; coordinated migration/backend/frontend and bounded smoke |
 
@@ -71,3 +71,16 @@ Task06 remains IN PROGRESS:four other Python pins and11 frontend installed versi
 locks;clean installation and runtime advisory audits remain blocked/unverified. No new hosted
 CI/staging/provider/physical-device/browser journey or real recovery acceptance. Task07 and
 separate coordinated release approval remain. NOT READY TO PUBLISH.
+
+## Task07 local documentation and final review
+
+The owner selected the next task. Current four-signal architecture/API/database/workflow/learning
+explanations and the remaining-token inventory are reconciled in the [current contract](AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md)
+and [Task07 review](AVAILABILITY_REMOVAL_TASK_07_RESULT.md). This is independent documentation
+preparation, not a waiver of Task06 or a new Production observation. Task07 remains IN PROGRESS.
+Exact recovery data and compatibility with an intended old runtime must be verified separately;
+head0027 alone does not prove old-code readability when already-converted rows exist.
+
+No release GO. Exact dependencies/advisory audits, hosted acceptance and protected real backup/
+recovery ownership remain OPEN. Request release approval only for a concrete validated candidate
+and coordinated plan after those gates pass. Do not infer a calendar publish date from local tests.

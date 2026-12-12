@@ -1,3 +1,8 @@
+**2026-12-11 local candidate update:** [four-signal contract](../AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md) supersedes older
+profile/schedule/scoring descriptions for the local removal candidate. Code head0028 and local regression are
+verified;Task06 exact-environment gates and final Task07 acceptance remain open. This does not
+claim a Production rollout. Older audit/deployment statements below retain their dated scope.
+
 # Evidence-grounded interview preparation
 
 These are model explanations of repository behavior, not a claim that you personally made
@@ -29,9 +34,9 @@ Follow-up: discuss a trade-off you can demonstrate, such as maintaining Python/E
 
 “It is deterministic recommendation, followed by consent. The API first checks verified,
 complete, opted-in, current-semester opposite-type eligibility and excludes existing ACTIVE
-pairs in both directions. It scores interests 40, activities 35, availability 15, language 5
-and major 5. Set/time overlap and normalized equality produce explainable points. Exact
-fractions determine ranking; display uses half-up rounding. Accepting an invitation later
+pairs in both directions. The local candidate scores interests40,activities35,major20
+and language5. Jaccard sets,binary language overlap and normalized Major equality produce
+explainable points. Exact fractions determine ranking;display uses half-up rounding. Acceptance
 creates the Match and conversation atomically.”
 
 Follow-up: work the example in [Workflows](../WORKFLOWS.md). Missing signals score zero;
