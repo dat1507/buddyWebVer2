@@ -36,7 +36,6 @@ from app.schemas.matching import (
     SafeMatchingPreference,
     SafeMatchingProfile,
 )
-from app.schemas.profile import WeeklyAvailability
 from app.schemas.profile_catalog import CatalogLocale
 from app.services.buddy_access import (
     BuddyCapabilityError,
@@ -354,11 +353,6 @@ async def _project_safe_profiles(
     for profile, avatar in rows:
         if profile.student_type is None:  # Query invariant; narrows the model type.
             continue
-        availability = (
-            WeeklyAvailability.model_validate(profile.availability)
-            if profile.availability is not None
-            else None
-        )
         projected.append(
             SafeMatchingProfile(
                 id=profile.id,
@@ -378,7 +372,6 @@ async def _project_safe_profiles(
                 interests=interests[profile.id],
                 languages=languages[profile.id],
                 activities=activities[profile.id],
-                availability=availability,
             )
         )
     return tuple(projected)

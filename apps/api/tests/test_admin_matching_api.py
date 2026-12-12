@@ -120,7 +120,6 @@ def _detail() -> AdminMatchingParticipantDetail:
             interests=[],
             languages=[],
             activities=[],
-            availability=None,
         ),
         is_active=True,
         email_verified=True,

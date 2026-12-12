@@ -228,7 +228,6 @@ async def test_participant_detail_reuses_one_batched_safe_projection(
         interests=[],
         languages=[],
         activities=[],
-        availability=None,
     )
     loader = AsyncMock(return_value={USER_ID: profile})
     monkeypatch.setattr(admin_matching_service, "load_safe_participant_profiles", loader)

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID
@@ -84,9 +84,8 @@ def _response() -> CurrentBuddyListResponse:
     explanation = CompatibilityExplanation(
         interests=CompatibilitySignalExplanation(similarity=1, weight=40, points=40),
         activities=CompatibilitySignalExplanation(similarity=0.5, weight=35, points=17.5),
-        availability=CompatibilitySignalExplanation(similarity=0, weight=15, points=0),
         languages=CompatibilitySignalExplanation(similarity=1, weight=5, points=5),
-        major=CompatibilitySignalExplanation(similarity=0, weight=5, points=0),
+        major=CompatibilitySignalExplanation(similarity=0, weight=20, points=0),
     )
     profile = SafeInvitationProfile(
         id=BUDDY_PROFILE_ID,
@@ -111,7 +110,6 @@ def _response() -> CurrentBuddyListResponse:
             )
         ],
         activities=[],
-        availability=None,
     )
     return CurrentBuddyListResponse(
         items=[
@@ -121,7 +119,6 @@ def _response() -> CurrentBuddyListResponse:
                 buddy=profile,
                 score=63,
                 explanation=explanation,
-                reference_week_start=date(2026, 9, 28),
             )
         ],
         page=1,
@@ -174,7 +171,6 @@ async def test_current_buddies_returns_only_private_owner_page(
     assert body["items"][0]["conversation_id"] == str(CONVERSATION_ID)
     assert body["items"][0]["buddy"]["id"] == str(BUDDY_PROFILE_ID)
     assert body["items"][0]["score"] == 63
-    assert body["items"][0]["reference_week_start"] == "2026-09-28"
     for forbidden in (
         "private@example.invalid",
         "private-test-hash",
@@ -319,7 +315,6 @@ async def test_openapi_exposes_bounded_route_and_only_safe_dto_fields() -> None:
         "buddy",
         "score",
         "explanation",
-        "reference_week_start",
     }
     forbidden = {
         "email",

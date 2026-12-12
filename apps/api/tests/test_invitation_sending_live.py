@@ -104,10 +104,7 @@ async def _seed_eligible_participants(
                 "INSERT INTO app_private.profile_interests (profile_id, interest_id) "
                 "VALUES (:profile_id, :interest_id)"
             ),
-            [
-                {"profile_id": profile_id, "interest_id": interest_id}
-                for profile_id in profile_ids
-            ],
+            [{"profile_id": profile_id, "interest_id": interest_id} for profile_id in profile_ids],
         )
         await connection.execute(
             text(
@@ -131,7 +128,9 @@ async def _seed_eligible_participants(
     return user_ids, profile_ids
 
 
-def _principal(user_id: UUID, profile_id: UUID, student_type: StudentType) -> EligibleMatchingPrincipal:
+def _principal(
+    user_id: UUID, profile_id: UUID, student_type: StudentType
+) -> EligibleMatchingPrincipal:
     return EligibleMatchingPrincipal(
         user_id=user_id,
         profile_id=profile_id,
@@ -228,7 +227,6 @@ async def _insert_active_match(
                 "invitation_id": invitation_id,
                 "score_breakdown": json.dumps(
                     {
-                        "reference_week_start": "2026-09-28",
                         "interests": {"similarity": 1, "weight": 40, "points": 40},
                     }
                 ),
@@ -243,9 +241,7 @@ async def _assert_concurrency_contract(database_url: str) -> None:
     user_ids, profile_ids = await _seed_eligible_participants(engine, count=74)
     successful_ids: set[UUID] = set()
     try:
-        duplicate_sender = _principal(
-            user_ids[0], profile_ids[0], StudentType.VIETNAMESE
-        )
+        duplicate_sender = _principal(user_ids[0], profile_ids[0], StudentType.VIETNAMESE)
         duplicate_results = await asyncio.gather(
             _send(
                 factory,
@@ -267,9 +263,7 @@ async def _assert_concurrency_contract(database_url: str) -> None:
         successful_ids.update(result[1] for result in duplicate_results if result[1])
 
         reciprocal_a = _principal(user_ids[2], profile_ids[2], StudentType.VIETNAMESE)
-        reciprocal_b = _principal(
-            user_ids[3], profile_ids[3], StudentType.INTERNATIONAL
-        )
+        reciprocal_b = _principal(user_ids[3], profile_ids[3], StudentType.INTERNATIONAL)
         reciprocal_results = await asyncio.gather(
             _send(factory, reciprocal_a, profile_ids[3], message="A to B"),
             _send(factory, reciprocal_b, profile_ids[2], message="B to A"),
@@ -333,9 +327,7 @@ async def _assert_concurrency_contract(database_url: str) -> None:
                 for index in range(37, 68)
             ],
         )
-        stale_sender = _principal(
-            user_ids[36], profile_ids[36], StudentType.VIETNAMESE
-        )
+        stale_sender = _principal(user_ids[36], profile_ids[36], StudentType.VIETNAMESE)
         stale_result = await _send(
             factory,
             stale_sender,
@@ -371,9 +363,7 @@ async def _assert_concurrency_contract(database_url: str) -> None:
             sender_profile_id=profile_ids[68],
             recipient_profile_id=profile_ids[69],
         )
-        accepted_sender = _principal(
-            user_ids[68], profile_ids[68], StudentType.VIETNAMESE
-        )
+        accepted_sender = _principal(user_ids[68], profile_ids[68], StudentType.VIETNAMESE)
         accepted_result = await _send(
             factory,
             accepted_sender,

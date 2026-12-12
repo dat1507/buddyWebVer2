@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID
@@ -26,11 +25,9 @@ from app.services.matching_recommendations import (
     MAX_RECOMMENDATION_CANDIDATES,
     MatchingRecommendationCapacityError,
     MatchingRecommendationStateError,
-    current_reference_week_start,
     list_ranked_matching_recommendations,
 )
 
-REFERENCE_WEEK = date(2026, 9, 21)
 SEMESTER_ID = UUID("10000000-0000-4000-8000-000000000001")
 
 
@@ -74,7 +71,6 @@ def _profile(
         interests=interests or [_catalog_preference(20_000 + identifier, "fallback")],
         languages=languages or [_language(f"q{identifier}")],
         activities=activities or [],
-        availability=None,
     )
 
 
@@ -146,24 +142,20 @@ async def test_ranking_uses_exact_score_then_stable_profile_id_and_paginates(
         locale="en",
         page=1,
         page_size=2,
-        reference_week_start=REFERENCE_WEEK,
     )
 
     assert [item.profile.id for item in result.items] == [best.id, tied_earlier.id]
-    assert [item.score for item in result.items] == [85, 25]
+    assert [item.score for item in result.items] == [100, 25]
     assert result.total == 3
     assert result.total_pages == 2
-    assert result.reference_week_start == REFERENCE_WEEK
     assert result.items[0].explanation.interests.weight == 40
     assert result.items[0].explanation.activities.weight == 35
-    assert result.items[0].explanation.availability.weight == 15
     assert result.items[0].explanation.languages.weight == 5
-    assert result.items[0].explanation.major.weight == 5
+    assert result.items[0].explanation.major.weight == 20
     assert result.items[0].explanation.interests.points == 40
     assert result.items[0].explanation.activities.points == 35
-    assert result.items[0].explanation.availability.points == 0
     assert result.items[0].explanation.languages.points == 5
-    assert result.items[0].explanation.major.points == 5
+    assert result.items[0].explanation.major.points == 20
     assert result.items[1].explanation.interests.points == 20
     assert result.items[1].explanation.activities.points == 0
     loader.assert_awaited_once_with(
@@ -202,7 +194,6 @@ async def test_empty_and_out_of_range_pages_are_stable(
         locale="de",
         page=9,
         page_size=50,
-        reference_week_start=REFERENCE_WEEK,
     )
 
     assert result.items == []
@@ -233,7 +224,6 @@ async def test_candidate_capacity_fails_closed_instead_of_truncating(
             locale="en",
             page=1,
             page_size=20,
-            reference_week_start=REFERENCE_WEEK,
         )
 
 
@@ -253,24 +243,21 @@ async def test_changed_current_profile_fails_closed(monkeypatch: pytest.MonkeyPa
             locale="en",
             page=1,
             page_size=20,
-            reference_week_start=REFERENCE_WEEK,
         )
 
 
 @pytest.mark.parametrize(
-    ("page", "page_size", "week", "message"),
+    ("page", "page_size", "message"),
     [
-        (0, 20, REFERENCE_WEEK, "page"),
-        (1, 0, REFERENCE_WEEK, "page size"),
-        (1, 51, REFERENCE_WEEK, "page size"),
-        (1, 20, date(2026, 9, 22), "Monday"),
+        (0, 20, "page"),
+        (1, 0, "page size"),
+        (1, 51, "page size"),
     ],
 )
 @pytest.mark.anyio
 async def test_service_rejects_invalid_bounds_before_query(
     page: int,
     page_size: int,
-    week: date,
     message: str,
 ) -> None:
     current = _profile(5, StudentType.VIETNAMESE)
@@ -283,16 +270,6 @@ async def test_service_rejects_invalid_bounds_before_query(
             locale="en",
             page=page,
             page_size=page_size,
-            reference_week_start=week,
         )
 
     mock.execute.assert_not_called()
-
-
-def test_reference_week_is_current_utc_monday() -> None:
-    assert current_reference_week_start(datetime(2026, 9, 27, 23, 59, tzinfo=UTC)) == date(
-        2026, 9, 21
-    )
-    assert current_reference_week_start(datetime(2026, 9, 28, 0, 0, tzinfo=UTC)) == date(
-        2026, 9, 28
-    )

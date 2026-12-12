@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID
@@ -31,7 +31,6 @@ from app.schemas.matching import (
 from app.services.buddy_access import VerifiedBuddyPrincipal
 
 NOW = datetime(2026, 9, 29, 10, 0, tzinfo=UTC)
-REFERENCE_WEEK = date(2026, 9, 28)
 CURRENT_USER_ID = UUID("10000000-0000-4000-8000-000000000001")
 CURRENT_PROFILE_ID = UUID("10000000-0000-4000-8000-000000000002")
 PARTICIPANT_USER_ID = UUID("20000000-0000-4000-8000-000000000001")
@@ -115,7 +114,6 @@ def _safe_profile(
             else []
         ),
         activities=[],
-        availability=None,
     )
 
 
@@ -216,7 +214,6 @@ async def test_profile_projection_uses_fixed_batch_queries_and_safe_columns() ->
                         "Alex",
                         StudentType.INTERNATIONAL,
                         "Computer Science",
-                        None,
                         PHOTO_ID,
                         640,
                         480,
@@ -263,6 +260,7 @@ async def test_profile_projection_uses_fixed_batch_queries_and_safe_columns() ->
     assert profile.languages[0].label == "Englisch"
     statements = "\n".join(str(call.args[0]).lower() for call in mock.execute.await_args_list)
     for forbidden_column in (
+        "student_profiles.availability",
         "users.email",
         "password_hash",
         "student_profiles.full_name",
@@ -271,6 +269,7 @@ async def test_profile_projection_uses_fixed_batch_queries_and_safe_columns() ->
         "bucket",
     ):
         assert forbidden_column not in statements
+    assert "availability" not in profile.model_dump()
 
 
 @pytest.mark.anyio
@@ -306,7 +305,6 @@ async def test_incoming_page_preserves_message_and_projects_current_compatibilit
         locale="en",
         page=2,
         page_size=20,
-        reference_week_start=REFERENCE_WEEK,
         clock=lambda: NOW,
     )
 
@@ -361,7 +359,6 @@ async def test_sent_page_omits_message_and_keeps_incomplete_participant_visible(
         locale="en",
         page=1,
         page_size=20,
-        reference_week_start=REFERENCE_WEEK,
         clock=lambda: NOW,
     )
 
@@ -395,7 +392,6 @@ async def test_empty_pages_do_not_issue_profile_queries(
         locale="en",
         page=1,
         page_size=20,
-        reference_week_start=REFERENCE_WEEK,
         clock=lambda: NOW,
     )
 
@@ -405,19 +401,17 @@ async def test_empty_pages_do_not_issue_profile_queries(
 
 
 @pytest.mark.parametrize(
-    ("page", "page_size", "reference_week"),
+    ("page", "page_size"),
     (
-        (0, 20, REFERENCE_WEEK),
-        (1, 0, REFERENCE_WEEK),
-        (1, 51, REFERENCE_WEEK),
-        (1, 20, date(2026, 9, 29)),
+        (0, 20),
+        (1, 0),
+        (1, 51),
     ),
 )
 @pytest.mark.anyio
-async def test_invalid_pagination_or_reference_week_is_rejected_before_query(
+async def test_invalid_pagination_is_rejected_before_query(
     page: int,
     page_size: int,
-    reference_week: date,
 ) -> None:
     mock = MagicMock(spec=AsyncSession)
 
@@ -428,7 +422,6 @@ async def test_invalid_pagination_or_reference_week_is_rejected_before_query(
             locale="en",
             page=page,
             page_size=page_size,
-            reference_week_start=reference_week,
             clock=lambda: NOW,
         )
 

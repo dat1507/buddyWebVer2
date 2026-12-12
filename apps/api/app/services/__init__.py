@@ -202,7 +202,6 @@ from app.services.matching_recommendations import (
     MatchingRecommendationCapacityError,
     MatchingRecommendationError,
     MatchingRecommendationStateError,
-    current_reference_week_start,
     list_ranked_matching_recommendations,
     project_compatibility_explanation,
 )
@@ -416,7 +415,6 @@ __all__ = [
     "create_session_csrf_token",
     "create_token_pair",
     "create_refresh_session",
-    "current_reference_week_start",
     "delete_event",
     "discover_storage_references",
     "digest_email_verification_token",

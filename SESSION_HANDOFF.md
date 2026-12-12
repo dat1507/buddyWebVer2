@@ -1,3 +1,17 @@
+## 2026-12-11 — Task02 locally complete; stop before Task03
+
+TASK_ID: NONE. AVAILABILITY-REMOVAL-002 DONE — LOCAL MATCHING VERIFIED.
+Code branch feature/remove-availability-restructure-matching lives in the independent repository
+C:/Users/phuoc/Downloads/buddyWebVer2/.local/availability-implementation, based on exact main1d765fa. Original root bf823e9 and dirty
+work preserved. Root code is not the implementation checkout; follow the repository pointer.
+223 focused tests PASS; mypy350/Ruff29/retained-helper AST checks PASS. Broad non-live run
+1933PASS/1FAIL/3setupERROR; Pillow12.3 versus required13 remains unresolved. Recap11 diagnostic
+PASS with shortened test IDs; no test assertions/skips/timeouts changed. No full-suite/release PASS.
+Snapshot reader/writer and matching DTOs are four-signal; existing stored snapshots require Task05.
+No database write/migration, push/merge/deploy; frontend/own-profile/model paths unchanged.
+Next: owner-selected Task03 frontend cleanup; do not implement it before the next instruction.
+[Result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_02_RESULT.md).
+
 ## 2026-11-11 — Unified FAQ management ready for local acceptance
 
 TASK_ID: NONE. ADMIN-KB-UNIFIED-001 DONE — LOCAL VERIFIED; owner local acceptance pending.

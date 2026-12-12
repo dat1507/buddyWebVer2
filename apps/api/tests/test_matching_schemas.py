@@ -14,7 +14,6 @@ from app.schemas.matching import (
     SafeMatchingPreference,
     SafeMatchingProfile,
 )
-from app.schemas.profile import WeeklyAvailability
 
 PROFILE_ID = UUID("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")
 PHOTO_ID = UUID("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb")
@@ -56,12 +55,6 @@ def _safe_profile() -> SafeMatchingProfile:
             )
         ],
         activities=[],
-        availability=WeeklyAvailability.model_validate(
-            {
-                "timezone": "Asia/Ho_Chi_Minh",
-                "slots": [{"weekday": 3, "start_minute": 1080, "end_minute": 1200}],
-            }
-        ),
     )
 
 
@@ -82,7 +75,6 @@ def test_candidate_projection_is_an_explicit_privacy_allowlist() -> None:
         "interests",
         "languages",
         "activities",
-        "availability",
     }
     rendered = repr(payload).lower()
     for private_name in (
@@ -95,6 +87,22 @@ def test_candidate_projection_is_an_explicit_privacy_allowlist() -> None:
         "deleted_at",
     ):
         assert private_name not in rendered
+
+
+@pytest.mark.parametrize("field", ["interests", "languages"])
+@pytest.mark.parametrize("value", [None, []])
+def test_missing_required_signals_remain_ineligible(field: str, value: object) -> None:
+    payload = _safe_profile().model_dump()
+    payload[field] = value
+    with pytest.raises(ValidationError):
+        SafeMatchingProfile.model_validate(payload)
+
+
+def test_schedule_is_no_longer_an_allowed_matching_input() -> None:
+    payload = _safe_profile().model_dump()
+    payload["availability"] = None
+    with pytest.raises(ValidationError):
+        SafeMatchingProfile.model_validate(payload)
 
 
 def test_candidate_and_preference_contracts_reject_unallowlisted_fields() -> None:

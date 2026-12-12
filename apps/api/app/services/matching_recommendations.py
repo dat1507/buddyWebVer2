@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
 from fractions import Fraction
 from math import ceil
 from typing import Final
@@ -44,12 +43,6 @@ class MatchingRecommendationCapacityError(MatchingRecommendationError):
     """Raised instead of silently truncating a candidate pool beyond the safe bound."""
 
 
-def current_reference_week_start(now: datetime | None = None) -> date:
-    """Return the UTC calendar Monday used for timezone-aware weekly availability."""
-    current_date = (now or datetime.now(UTC)).date()
-    return current_date - timedelta(days=current_date.weekday())
-
-
 def _public_number(value: Fraction) -> float:
     return round(float(value), _PUBLIC_SCORE_DECIMAL_PLACES)
 
@@ -71,7 +64,6 @@ def project_compatibility_explanation(
     return CompatibilityExplanation(
         interests=_public_signal(score.breakdown.interests),
         activities=_public_signal(score.breakdown.activities),
-        availability=_public_signal(score.breakdown.availability),
         languages=_public_signal(score.breakdown.languages),
         major=_public_signal(score.breakdown.major),
     )
@@ -84,15 +76,12 @@ async def list_ranked_matching_recommendations(
     locale: CatalogLocale,
     page: int,
     page_size: int,
-    reference_week_start: date,
 ) -> MatchingRecommendationListResponse:
     """Return a bounded deterministic page without creating or mutating domain state."""
     if page < 1:
         raise ValueError("Recommendation page must be positive.")
     if not 1 <= page_size <= MAX_RECOMMENDATION_PAGE_SIZE:
         raise ValueError("Recommendation page size is outside the supported range.")
-    if reference_week_start.weekday() != 0:
-        raise ValueError("Recommendation reference week must begin on Monday.")
 
     current_profile, candidates = await load_matching_scoring_profiles(
         session,
@@ -112,7 +101,6 @@ async def list_ranked_matching_recommendations(
                 candidate.principal,
                 current_profile,
                 candidate.profile,
-                reference_week_start=reference_week_start,
             ),
             candidate.profile,
         )
@@ -136,5 +124,4 @@ async def list_ranked_matching_recommendations(
         page_size=page_size,
         total=total,
         total_pages=ceil(total / page_size) if total else 0,
-        reference_week_start=reference_week_start,
     )

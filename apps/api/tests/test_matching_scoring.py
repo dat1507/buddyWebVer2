@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from datetime import date
 from fractions import Fraction
 from inspect import signature
 from uuid import UUID
@@ -16,16 +15,14 @@ from app.schemas.matching import (
     SafeMatchingPreference,
     SafeMatchingProfile,
 )
-from app.schemas.profile import WeeklyAvailability
 from app.services.matching_eligibility import EligibleMatchingPrincipal
 from app.services.matching_scoring import (
     COMPATIBILITY_WEIGHTS,
     CompatibilityScore,
+    CompatibilityWeights,
     MatchingScoringError,
     score_eligible_pair,
 )
-
-REFERENCE_WEEK = date(2026, 1, 5)
 
 
 def _catalog_preference(identifier: int, code: str) -> SafeMatchingPreference:
@@ -65,27 +62,6 @@ def _custom_language(
     )
 
 
-def _availability(
-    timezone: str,
-    *,
-    weekday: int = 1,
-    start_minute: int,
-    end_minute: int,
-) -> WeeklyAvailability:
-    return WeeklyAvailability.model_validate(
-        {
-            "timezone": timezone,
-            "slots": [
-                {
-                    "weekday": weekday,
-                    "start_minute": start_minute,
-                    "end_minute": end_minute,
-                }
-            ],
-        }
-    )
-
-
 def _profile(
     identifier: int,
     student_type: StudentType,
@@ -93,7 +69,6 @@ def _profile(
     interests: list[SafeMatchingPreference] | None = None,
     languages: list[SafeMatchingLanguage] | None = None,
     activities: list[SafeMatchingPreference] | None = None,
-    availability: WeeklyAvailability | None = None,
     major: str | None = None,
 ) -> SafeMatchingProfile:
     return SafeMatchingProfile(
@@ -109,7 +84,6 @@ def _profile(
         interests=interests or [_catalog_preference(identifier + 20_000, "interest")],
         languages=languages or [_catalog_language(f"q{identifier:02d}")],
         activities=activities or [],
-        availability=availability,
     )
 
 
@@ -124,15 +98,12 @@ def _principal(profile: SafeMatchingProfile, user_identifier: int) -> EligibleMa
 def _score(
     current: SafeMatchingProfile,
     candidate: SafeMatchingProfile,
-    *,
-    reference_week: date = REFERENCE_WEEK,
 ) -> CompatibilityScore:
     return score_eligible_pair(
         _principal(current, 101),
         _principal(candidate, 202),
         current,
         candidate,
-        reference_week_start=reference_week,
     )
 
 
@@ -140,13 +111,95 @@ def test_fixed_weights_are_exact_and_never_renormalized() -> None:
     weights = (
         COMPATIBILITY_WEIGHTS.interests,
         COMPATIBILITY_WEIGHTS.activities,
-        COMPATIBILITY_WEIGHTS.availability,
         COMPATIBILITY_WEIGHTS.languages,
         COMPATIBILITY_WEIGHTS.major,
     )
 
-    assert weights == (40, 35, 15, 5, 5)
+    assert weights == (40, 35, 5, 20)
     assert sum(weights) == 100
+
+
+@pytest.mark.parametrize("changes", [{"major": 5}, {"major": 21}, {"major": -1}])
+def test_invalid_weight_configuration_is_rejected(changes: dict[str, int]) -> None:
+    with pytest.raises(ValueError, match="total 100"):
+        CompatibilityWeights(**changes)
+
+
+@pytest.mark.parametrize(
+    ("with_activities", "left_major", "right_major", "expected"),
+    [
+        (True, "CS", "cs", 100),
+        (False, "CS", "cs", 65),
+        (True, None, "CS", 80),
+        (True, "CS", None, 80),
+        (False, None, None, 45),
+        (False, "", "", 45),
+        (False, " ", " ", 45),
+    ],
+)
+def test_missing_signals_keep_the_fixed_denominator(
+    with_activities: bool,
+    left_major: str | None,
+    right_major: str | None,
+    expected: int,
+) -> None:
+    shared = _catalog_preference(99, "music")
+    current = _profile(
+        91,
+        StudentType.VIETNAMESE,
+        interests=[shared],
+        languages=[_catalog_language("en")],
+        activities=[shared] if with_activities else [],
+        major=left_major,
+    )
+    candidate = _profile(
+        92,
+        StudentType.INTERNATIONAL,
+        interests=[shared],
+        languages=[_catalog_language("en")],
+        activities=[shared],
+        major=right_major,
+    )
+    assert _score(current, candidate).precise_score == expected
+
+
+def test_exact_half_point_rounds_up_without_float_or_schedule_input() -> None:
+    values = [_catalog_preference(index, "interest") for index in range(1, 17)]
+    current = _profile(91, StudentType.VIETNAMESE, interests=values[:1])
+    candidate = _profile(92, StudentType.INTERNATIONAL, interests=values)
+    result = _score(current, candidate)
+    assert result.precise_score == Fraction(5, 2)
+    assert result.score == 3
+
+
+def test_unrecognized_legacy_schedule_cannot_influence_the_scorer() -> None:
+    shared = _catalog_preference(99, "music")
+    current = _profile(91, StudentType.VIETNAMESE, interests=[shared])
+    candidate = _profile(92, StudentType.INTERNATIONAL, interests=[shared])
+    original = _score(current, candidate)
+    # Model-copy bypass deliberately simulates stale internal objects, not accepted API input.
+    stale = candidate.model_copy(update={"availability": {"timezone": "invalid", "slots": None}})
+    assert _score(current, stale) == original
+    assert set(original.breakdown.__dataclass_fields__) == {
+        "interests",
+        "activities",
+        "major",
+        "languages",
+    }
+
+
+def test_language_overlap_is_binary_and_ignores_proficiency() -> None:
+    current = _profile(
+        91,
+        StudentType.VIETNAMESE,
+        languages=[_catalog_language("en", LanguageProficiency.BEGINNER), _catalog_language("de")],
+    )
+    candidate = _profile(
+        92,
+        StudentType.INTERNATIONAL,
+        languages=[_catalog_language("en", LanguageProficiency.NATIVE), _catalog_language("vi")],
+    )
+    assert _score(current, candidate).breakdown.languages.points == 5
 
 
 def test_golden_fixture_produces_exact_breakdown_and_half_up_display_score() -> None:
@@ -162,7 +215,6 @@ def test_golden_fixture_produces_exact_breakdown_and_half_up_display_score() -> 
             _catalog_preference(22, "cooking"),
         ],
         languages=[_catalog_language("de", LanguageProficiency.BEGINNER)],
-        availability=_availability("UTC", start_minute=540, end_minute=660),
         major="Computer   Science",
     )
     candidate = _profile(
@@ -174,7 +226,6 @@ def test_golden_fixture_produces_exact_breakdown_and_half_up_display_score() -> 
         ],
         activities=[_catalog_preference(21, "hiking")],
         languages=[_catalog_language("de", LanguageProficiency.NATIVE)],
-        availability=_availability("UTC", start_minute=600, end_minute=720),
         major="ＣＯＭＰＵＴＥＲ science",
     )
 
@@ -182,25 +233,21 @@ def test_golden_fixture_produces_exact_breakdown_and_half_up_display_score() -> 
 
     assert result.breakdown.interests.similarity == Fraction(1, 3)
     assert result.breakdown.activities.similarity == Fraction(1, 2)
-    assert result.breakdown.availability.similarity == Fraction(1, 3)
     assert result.breakdown.languages.similarity == 1
     assert result.breakdown.major.similarity == 1
-    assert result.precise_score == Fraction(275, 6)
-    assert result.score == 46
-    assert result.reference_week_start == REFERENCE_WEEK
+    assert result.precise_score == Fraction(335, 6)
+    assert result.score == 56
 
 
 def test_perfect_and_disjoint_pairs_stay_inside_zero_to_100() -> None:
     shared_interest = _catalog_preference(31, "music")
     shared_activity = _catalog_preference(41, "hiking")
-    availability = _availability("UTC", start_minute=600, end_minute=720)
     current = _profile(
         3,
         StudentType.VIETNAMESE,
         interests=[shared_interest],
         activities=[shared_activity],
         languages=[_catalog_language("de")],
-        availability=availability,
         major="Robotics",
     )
     perfect = _profile(
@@ -209,7 +256,6 @@ def test_perfect_and_disjoint_pairs_stay_inside_zero_to_100() -> None:
         interests=[shared_interest],
         activities=[shared_activity],
         languages=[_catalog_language("de")],
-        availability=availability,
         major="robotics",
     )
     disjoint = _profile(
@@ -218,7 +264,6 @@ def test_perfect_and_disjoint_pairs_stay_inside_zero_to_100() -> None:
         interests=[_catalog_preference(32, "travel")],
         activities=[_catalog_preference(42, "chess")],
         languages=[_catalog_language("fr")],
-        availability=None,
         major="Literature",
     )
 
@@ -250,7 +295,6 @@ def test_missing_optional_signals_score_zero_without_weight_renormalization() ->
 
     assert result.precise_score == 45
     assert result.breakdown.activities.points == 0
-    assert result.breakdown.availability.points == 0
     assert result.breakdown.major.points == 0
 
 
@@ -274,7 +318,7 @@ def test_custom_unicode_identities_and_normalized_major_are_exact_signals() -> N
 
     result = _score(current, candidate)
 
-    assert result.precise_score == 85
+    assert result.precise_score == 100
     assert result.breakdown.interests.similarity == 1
     assert result.breakdown.activities.similarity == 1
     assert result.breakdown.languages.similarity == 1
@@ -296,27 +340,6 @@ def test_catalog_and_custom_language_namespaces_do_not_globalize_custom_values()
     result = _score(current, candidate)
 
     assert result.breakdown.languages.similarity == 0
-
-
-def test_availability_overlap_uses_iana_timezones_and_explicit_reference_week() -> None:
-    berlin = _profile(
-        12,
-        StudentType.VIETNAMESE,
-        availability=_availability("Europe/Berlin", start_minute=600, end_minute=660),
-    )
-    vietnam = _profile(
-        13,
-        StudentType.INTERNATIONAL,
-        availability=_availability("Asia/Ho_Chi_Minh", start_minute=960, end_minute=1020),
-    )
-
-    winter = _score(berlin, vietnam, reference_week=date(2026, 1, 5))
-    summer = _score(berlin, vietnam, reference_week=date(2026, 7, 6))
-
-    assert winter.breakdown.availability.similarity == 1
-    assert winter.breakdown.availability.points == 15
-    assert summer.breakdown.availability.similarity == 0
-    assert summer.breakdown.availability.points == 0
 
 
 def test_score_is_symmetric_repeatable_and_profile_id_independent_for_ties() -> None:
@@ -347,7 +370,6 @@ def test_score_is_symmetric_repeatable_and_profile_id_independent_for_ties() -> 
         _principal(current, 101),
         first_candidate,
         current,
-        reference_week_start=REFERENCE_WEEK,
     )
     tie = _score(current, tied_candidate)
 
@@ -375,7 +397,7 @@ def test_scorer_rejects_self_and_same_type_pairs(
         _score(current, candidate)
 
 
-def test_scorer_rejects_profile_principal_mismatch_and_non_monday_reference() -> None:
+def test_scorer_rejects_profile_principal_mismatch() -> None:
     current = _profile(19, StudentType.VIETNAMESE)
     candidate = _profile(20, StudentType.INTERNATIONAL)
     mismatched = EligibleMatchingPrincipal(
@@ -390,10 +412,7 @@ def test_scorer_rejects_profile_principal_mismatch_and_non_monday_reference() ->
             mismatched,
             current,
             candidate,
-            reference_week_start=REFERENCE_WEEK,
         )
-    with pytest.raises(MatchingScoringError, match="Monday"):
-        _score(current, candidate, reference_week=date(2026, 1, 6))
 
 
 def test_oversized_major_is_bounded_and_cannot_create_a_positive_signal() -> None:
@@ -432,5 +451,4 @@ def test_breakdown_exposes_no_profile_identity_or_normalized_signal_values() -> 
         "candidate",
         "current_profile",
         "candidate_profile",
-        "reference_week_start",
     )

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator, Iterator
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID
@@ -39,7 +39,6 @@ from app.services.matching_recommendations import (
 USER_ID = UUID("10000000-0000-4000-8000-000000000001")
 PROFILE_ID = UUID("10000000-0000-4000-8000-000000000002")
 CANDIDATE_PROFILE_ID = UUID("20000000-0000-4000-8000-000000000001")
-REFERENCE_WEEK = date(2026, 9, 21)
 NOW = datetime(2026, 9, 27, tzinfo=UTC)
 
 
@@ -109,7 +108,6 @@ def _profile() -> SafeMatchingProfile:
             )
         ],
         activities=[],
-        availability=None,
     )
 
 
@@ -130,11 +128,6 @@ def _response() -> MatchingRecommendationListResponse:
                         weight=35,
                         points=0,
                     ),
-                    availability=CompatibilitySignalExplanation(
-                        similarity=0,
-                        weight=15,
-                        points=0,
-                    ),
                     languages=CompatibilitySignalExplanation(
                         similarity=1,
                         weight=5,
@@ -142,7 +135,7 @@ def _response() -> MatchingRecommendationListResponse:
                     ),
                     major=CompatibilitySignalExplanation(
                         similarity=0,
-                        weight=5,
+                        weight=20,
                         points=0,
                     ),
                 ),
@@ -152,7 +145,6 @@ def _response() -> MatchingRecommendationListResponse:
         page_size=20,
         total=1,
         total_pages=1,
-        reference_week_start=REFERENCE_WEEK,
     )
 
 
@@ -178,18 +170,11 @@ async def test_recommendation_api_returns_private_safe_ranked_page(
     mock, session = _install_eligible()
     service = AsyncMock(return_value=_response())
     monkeypatch.setattr(matching_api, "list_ranked_matching_recommendations", service)
-    monkeypatch.setattr(
-        matching_api,
-        "current_reference_week_start",
-        lambda: REFERENCE_WEEK,
-    )
 
     async with AsyncClient(
         transport=ASGITransport(app=app), base_url="http://testserver"
     ) as client:
-        response = await client.get(
-            "/api/matching/recommendations?page=1&page_size=20&locale=en"
-        )
+        response = await client.get("/api/matching/recommendations?page=1&page_size=20&locale=en")
 
     assert response.status_code == 200
     assert response.headers["cache-control"] == "private, no-store"
@@ -198,7 +183,6 @@ async def test_recommendation_api_returns_private_safe_ranked_page(
     body = response.json()
     assert body["items"][0]["profile"]["display_name"] == "Alex"
     assert body["items"][0]["score"] == 45
-    assert body["reference_week_start"] == "2026-09-21"
     for forbidden in (
         "private@example.com",
         "private-hash",
@@ -214,7 +198,6 @@ async def test_recommendation_api_returns_private_safe_ranked_page(
         locale="en",
         page=1,
         page_size=20,
-        reference_week_start=REFERENCE_WEEK,
     )
     mock.commit.assert_not_awaited()
     mock.rollback.assert_not_awaited()

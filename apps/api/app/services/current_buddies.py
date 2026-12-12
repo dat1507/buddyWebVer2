@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import datetime
 from math import ceil
 from typing import Final, cast
 from uuid import UUID
@@ -35,11 +35,10 @@ MAX_CURRENT_BUDDY_PAGE_SIZE: Final = 50
 _SNAPSHOT_SIGNAL_KEYS: Final = (
     "interests",
     "activities",
-    "availability",
     "languages",
     "major",
 )
-_SNAPSHOT_KEYS: Final = frozenset((*_SNAPSHOT_SIGNAL_KEYS, "reference_week_start"))
+_SNAPSHOT_KEYS: Final = frozenset(_SNAPSHOT_SIGNAL_KEYS)
 
 
 class CurrentBuddyReadStateError(RuntimeError):
@@ -146,24 +145,13 @@ def _other_participant_id(row: _CurrentBuddyRow, owner_user_id: UUID) -> UUID:
     raise CurrentBuddyReadStateError("Current Buddy participant state is invalid.")
 
 
-def _compatibility_snapshot(
-    value: dict[str, object],
-) -> tuple[date, CompatibilityExplanation]:
+def _compatibility_snapshot(value: dict[str, object]) -> CompatibilityExplanation:
     if set(value) != _SNAPSHOT_KEYS:
         raise CurrentBuddyReadStateError("Current Buddy compatibility state is invalid.")
-    raw_reference_week = value["reference_week_start"]
-    if not isinstance(raw_reference_week, str):
-        raise CurrentBuddyReadStateError("Current Buddy compatibility state is invalid.")
     try:
-        reference_week_start = date.fromisoformat(raw_reference_week)
-        explanation = CompatibilityExplanation.model_validate(
-            {key: value[key] for key in _SNAPSHOT_SIGNAL_KEYS}
-        )
-    except (ValueError, ValidationError):
+        return CompatibilityExplanation.model_validate(value)
+    except ValidationError:
         raise CurrentBuddyReadStateError("Current Buddy compatibility state is invalid.") from None
-    if reference_week_start.weekday() != 0:
-        raise CurrentBuddyReadStateError("Current Buddy compatibility state is invalid.")
-    return reference_week_start, explanation
 
 
 async def list_current_buddies(
@@ -205,7 +193,7 @@ async def list_current_buddies(
         profile = profiles.get(other_user_id)
         if profile is None:
             raise CurrentBuddyReadStateError("Current Buddy profile is unavailable.")
-        reference_week_start, explanation = _compatibility_snapshot(row.score_breakdown)
+        explanation = _compatibility_snapshot(row.score_breakdown)
         items.append(
             CurrentBuddy(
                 match_id=row.match_id,
@@ -213,7 +201,6 @@ async def list_current_buddies(
                 buddy=profile,
                 score=row.score,
                 explanation=explanation,
-                reference_week_start=reference_week_start,
             )
         )
     return CurrentBuddyListResponse(

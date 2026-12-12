@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import datetime
 from typing import Self
 from uuid import UUID
 
@@ -17,7 +17,6 @@ from pydantic import (
 )
 
 from app.models import InvitationStatus, LanguageProficiency, StudentType
-from app.schemas.profile import WeeklyAvailability
 from app.schemas.profile_catalog import (
     MAX_PROFILE_ACTIVITY_SELECTIONS,
     MAX_PROFILE_INTEREST_SELECTIONS,
@@ -98,7 +97,6 @@ class SafeMatchingProfile(BaseModel):
         default_factory=list,
         max_length=MAX_PROFILE_ACTIVITY_SELECTIONS,
     )
-    availability: WeeklyAvailability | None
 
 
 class CompatibilitySignalExplanation(BaseModel):
@@ -118,7 +116,6 @@ class CompatibilityExplanation(BaseModel):
 
     interests: CompatibilitySignalExplanation
     activities: CompatibilitySignalExplanation
-    availability: CompatibilitySignalExplanation
     languages: CompatibilitySignalExplanation
     major: CompatibilitySignalExplanation
 
@@ -143,7 +140,6 @@ class MatchingRecommendationListResponse(BaseModel):
     page_size: int = Field(ge=1, le=50)
     total: int = Field(ge=0)
     total_pages: int = Field(ge=0)
-    reference_week_start: date
 
 
 class InvitationCreateRequest(BaseModel):
@@ -219,7 +215,6 @@ class SafeInvitationProfile(BaseModel):
         default_factory=list,
         max_length=MAX_PROFILE_ACTIVITY_SELECTIONS,
     )
-    availability: WeeklyAvailability | None
 
 
 class CurrentBuddy(BaseModel):
@@ -232,7 +227,6 @@ class CurrentBuddy(BaseModel):
     buddy: SafeInvitationProfile
     score: int = Field(ge=0, le=100)
     explanation: CompatibilityExplanation
-    reference_week_start: date
 
 
 class CurrentBuddyListResponse(BaseModel):
@@ -289,7 +283,6 @@ class IncomingInvitationListResponse(BaseModel):
     page_size: int = Field(ge=1, le=50)
     total: int = Field(ge=0)
     total_pages: int = Field(ge=0)
-    reference_week_start: date
 
 
 class SentInvitationListResponse(BaseModel):
@@ -302,4 +295,3 @@ class SentInvitationListResponse(BaseModel):
     page_size: int = Field(ge=1, le=50)
     total: int = Field(ge=0)
     total_pages: int = Field(ge=0)
-    reference_week_start: date

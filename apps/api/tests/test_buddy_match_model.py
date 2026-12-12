@@ -56,7 +56,6 @@ def test_match_model_persists_participants_provenance_and_safe_score_snapshot() 
         status=MatchStatus.ACTIVE,
         score=75,
         score_breakdown={
-            "reference_week_start": "2026-09-28",
             "interests": {"similarity": 1, "weight": 40, "points": 40},
         },
         activated_at=activated_at,

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock
 from uuid import UUID
@@ -103,19 +103,28 @@ def _profile(profile_id: UUID, display_name: str) -> SafeInvitationProfile:
             )
         ],
         activities=[],
-        availability=None,
     )
 
 
 def _snapshot(*, interest_points: float = 40) -> dict[str, object]:
     return {
-        "reference_week_start": "2026-09-28",
         "interests": {"similarity": 1.0, "weight": 40, "points": interest_points},
         "activities": {"similarity": 0.5, "weight": 35, "points": 17.5},
-        "availability": {"similarity": 0.0, "weight": 15, "points": 0.0},
         "languages": {"similarity": 1.0, "weight": 5, "points": 5.0},
-        "major": {"similarity": 0.0, "weight": 5, "points": 0.0},
+        "major": {"similarity": 0.0, "weight": 20, "points": 0.0},
     }
+
+
+def test_current_snapshot_reader_requires_migration_of_legacy_five_signal_data() -> None:
+    legacy = {
+        **_snapshot(),
+        "availability": {"similarity": 1.0, "weight": 15, "points": 15.0},
+        "reference_week_start": "2026-09-28",
+    }
+    with pytest.raises(buddies.CurrentBuddyReadStateError):
+        buddies._compatibility_snapshot(legacy)
+    explanation = buddies._compatibility_snapshot(_snapshot())
+    assert set(explanation.model_dump()) == {"interests", "activities", "major", "languages"}
 
 
 def _row(
@@ -227,7 +236,6 @@ async def test_multiple_buddies_select_correct_other_participant_and_persisted_s
     ]
     assert [item.score for item in result.items] == [63, 43]
     assert result.items[1].explanation.interests.points == 20
-    assert result.items[1].reference_week_start == date(2026, 9, 28)
     list_rows.assert_awaited_once_with(
         session,
         owner_user_id=CURRENT_USER_ID,

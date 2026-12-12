@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 from math import ceil
 from typing import Final, Literal, cast
 from uuid import UUID
@@ -43,7 +43,6 @@ from app.schemas.matching import (
     SentInvitation,
     SentInvitationListResponse,
 )
-from app.schemas.profile import WeeklyAvailability
 from app.schemas.profile_catalog import CatalogLocale
 from app.services.buddy_access import VerifiedBuddyPrincipal
 from app.services.invitation_expiry import effective_pending_predicate
@@ -91,11 +90,6 @@ def _validate_page(page: int, page_size: int) -> None:
         raise ValueError("Invitation page must be positive.")
     if not 1 <= page_size <= MAX_INVITATION_PAGE_SIZE:
         raise ValueError("Invitation page size is outside the supported range.")
-
-
-def _validate_reference_week(reference_week_start: date) -> None:
-    if reference_week_start.weekday() != 0:
-        raise ValueError("Invitation reference week must begin on Monday.")
 
 
 def _visibility_conditions(
@@ -229,7 +223,6 @@ async def load_safe_participant_profiles(
             StudentProfile.display_name,
             StudentProfile.student_type,
             StudentProfile.major,
-            StudentProfile.availability,
             ProfilePhoto.id,
             ProfilePhoto.width,
             ProfilePhoto.height,
@@ -255,7 +248,6 @@ async def load_safe_participant_profiles(
                 str | None,
                 StudentType | None,
                 str | None,
-                dict[str, object] | None,
                 UUID | None,
                 int | None,
                 int | None,
@@ -416,7 +408,6 @@ async def load_safe_participant_profiles(
         display_name,
         student_type,
         major,
-        availability_value,
         avatar_id,
         avatar_width,
         avatar_height,
@@ -430,11 +421,6 @@ async def load_safe_participant_profiles(
             if avatar_id is not None and avatar_width is not None and avatar_height is not None
             else None
         )
-        availability = (
-            WeeklyAvailability.model_validate(availability_value)
-            if availability_value is not None
-            else None
-        )
         profiles[user_id] = SafeInvitationProfile(
             id=profile_id,
             display_name=display_name,
@@ -444,7 +430,6 @@ async def load_safe_participant_profiles(
             interests=interests[profile_id],
             languages=languages[profile_id],
             activities=activities[profile_id],
-            availability=availability,
         )
     return profiles
 
@@ -466,7 +451,6 @@ def _as_scoring_profile(profile: SafeInvitationProfile) -> SafeMatchingProfile |
         interests=profile.interests,
         languages=profile.languages,
         activities=profile.activities,
-        availability=profile.availability,
     )
 
 
@@ -476,7 +460,6 @@ def _current_compatibility(
     current_profile: SafeInvitationProfile,
     participant_user_id: UUID,
     participant_profile: SafeInvitationProfile,
-    reference_week_start: date,
 ) -> tuple[int | None, CompatibilityExplanation | None]:
     scoring_current = _as_scoring_profile(current_profile)
     scoring_participant = _as_scoring_profile(participant_profile)
@@ -501,7 +484,6 @@ def _current_compatibility(
         participant,
         scoring_current,
         scoring_participant,
-        reference_week_start=reference_week_start,
     )
     return score.score, project_compatibility_explanation(score)
 
@@ -513,12 +495,10 @@ async def list_incoming_invitations(
     locale: CatalogLocale,
     page: int,
     page_size: int,
-    reference_week_start: date,
     clock: Clock = _system_utc_now,
 ) -> IncomingInvitationListResponse:
     """Return only the owner's effective PENDING incoming invitations."""
     _validate_page(page, page_size)
-    _validate_reference_week(reference_week_start)
     rows, total = await _list_invitation_rows(
         session,
         view="incoming",
@@ -534,7 +514,6 @@ async def list_incoming_invitations(
             page_size=page_size,
             total=total,
             total_pages=ceil(total / page_size) if total else 0,
-            reference_week_start=reference_week_start,
         )
     user_ids = tuple(dict.fromkeys((current.user.id, *(row.participant_user_id for row in rows))))
     profiles = await load_safe_participant_profiles(session, user_ids, locale=locale)
@@ -552,7 +531,6 @@ async def list_incoming_invitations(
             current_profile=current_profile,
             participant_user_id=row.participant_user_id,
             participant_profile=sender,
-            reference_week_start=reference_week_start,
         )
         items.append(
             IncomingInvitation(
@@ -572,7 +550,6 @@ async def list_incoming_invitations(
         page_size=page_size,
         total=total,
         total_pages=ceil(total / page_size) if total else 0,
-        reference_week_start=reference_week_start,
     )
 
 
@@ -583,12 +560,10 @@ async def list_sent_invitations(
     locale: CatalogLocale,
     page: int,
     page_size: int,
-    reference_week_start: date,
     clock: Clock = _system_utc_now,
 ) -> SentInvitationListResponse:
     """Return only the owner's effective PENDING and unhidden ACCEPTED sent rows."""
     _validate_page(page, page_size)
-    _validate_reference_week(reference_week_start)
     rows, total = await _list_invitation_rows(
         session,
         view="sent",
@@ -604,7 +579,6 @@ async def list_sent_invitations(
             page_size=page_size,
             total=total,
             total_pages=ceil(total / page_size) if total else 0,
-            reference_week_start=reference_week_start,
         )
     user_ids = tuple(dict.fromkeys((current.user.id, *(row.participant_user_id for row in rows))))
     profiles = await load_safe_participant_profiles(session, user_ids, locale=locale)
@@ -622,7 +596,6 @@ async def list_sent_invitations(
             current_profile=current_profile,
             participant_user_id=row.participant_user_id,
             participant_profile=recipient,
-            reference_week_start=reference_week_start,
         )
         items.append(
             SentInvitation(
@@ -641,5 +614,4 @@ async def list_sent_invitations(
         page_size=page_size,
         total=total,
         total_pages=ceil(total / page_size) if total else 0,
-        reference_week_start=reference_week_start,
     )

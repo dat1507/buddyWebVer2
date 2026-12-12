@@ -73,12 +73,8 @@ def _utc_now(clock: Clock) -> datetime:
 
 
 def compatibility_score_snapshot(score: CompatibilityScore) -> dict[str, object]:
-    """Persist only public numeric REC-002 explanation data and its reference week."""
-    explanation = project_compatibility_explanation(score).model_dump(mode="json")
-    return {
-        "reference_week_start": score.reference_week_start.isoformat(),
-        **cast(dict[str, object], explanation),
-    }
+    """Persist the four server-owned numeric compatibility signals."""
+    return cast(dict[str, object], project_compatibility_explanation(score).model_dump(mode="json"))
 
 
 async def lock_buddy_match_participants(

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import os
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import cast
 from uuid import UUID, uuid4
@@ -32,7 +32,6 @@ from app.services.invitation_reads import (
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 9, 29, 10, 0, tzinfo=UTC)
-REFERENCE_WEEK = date(2026, 9, 28)
 
 
 def _migration_config() -> Config:
@@ -277,7 +276,6 @@ async def _assert_read_contract(database_url: str) -> None:
                 locale="de",
                 page=1,
                 page_size=1,
-                reference_week_start=REFERENCE_WEEK,
                 clock=lambda: NOW,
             )
             incoming_page_2 = await list_incoming_invitations(
@@ -286,7 +284,6 @@ async def _assert_read_contract(database_url: str) -> None:
                 locale="de",
                 page=2,
                 page_size=1,
-                reference_week_start=REFERENCE_WEEK,
                 clock=lambda: NOW,
             )
             expected_incoming = sorted(
@@ -315,7 +312,6 @@ async def _assert_read_contract(database_url: str) -> None:
                 locale="en",
                 page=1,
                 page_size=20,
-                reference_week_start=REFERENCE_WEEK,
                 clock=lambda: NOW,
             )
             assert [item.id for item in sent.items] == [

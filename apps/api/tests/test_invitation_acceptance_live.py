@@ -50,7 +50,6 @@ from app.services.invitation_acceptance import (
 )
 from app.services.invitation_expiry import expire_invitation_batch
 from app.services.invitation_reads import list_incoming_invitations, list_sent_invitations
-from app.services.matching_recommendations import current_reference_week_start
 from app.services.profiles import (
     ProfileUpdateConflictError,
     ProfileUpdateConflictReason,
@@ -355,7 +354,6 @@ async def _assert_acceptance_contract(
                 locale="en",
                 page=1,
                 page_size=20,
-                reference_week_start=current_reference_week_start(NOW),
                 clock=lambda: NOW,
             )
             sent = await list_sent_invitations(
@@ -364,7 +362,6 @@ async def _assert_acceptance_contract(
                 locale="en",
                 page=1,
                 page_size=20,
-                reference_week_start=current_reference_week_start(NOW),
                 clock=lambda: NOW,
             )
             assert incoming.items == []

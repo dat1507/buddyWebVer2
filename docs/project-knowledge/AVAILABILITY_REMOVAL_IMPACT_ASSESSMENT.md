@@ -1,3 +1,20 @@
+## 2026-12-11 — Task02 implementation addendum
+
+Owner explicitly selected Task02. The Git isolation blocker is resolved in an independent
+local repository at `.local/availability-implementation`, feature branch
+`feature/remove-availability-restructure-matching`. Its starting HEAD and tree were verified
+as exact GitHub main1d765fadd82d06d62ab3e3d55de12b42264b5485. Original root .git/worktree is unchanged.
+
+Newly confirmed execution coupling: remove comparison-week metadata and the fifth explanation
+member together across scorer values/callers, recommendation and invitation API DTOs, and
+Match snapshot writer/reader. SafeMatchingProfile must stop parsing legacy schedule JSON in
+Task02 so corrupt unused data cannot block scoring. Further caller tracing found that SafeInvitationProfile also validated schedules before
+current invitation compatibility. Remove its schedule field/query/validation in Task02 as well;
+only own-profile schedule transport is retained until Task04. This is a staged incompatible API transition;
+frontend cleanup and existing snapshot migration still gate release. No legacy-data rewrite
+or migration is performed in Task02. The snapshot conversion arithmetic remains a Task05 gate;
+it will be specified with bounded rational reconstruction and malformed-data rejection.
+
 # Availability removal — impact assessment
 
 Date: 2026-12-10 (Asia/Saigon). Task: AVAILABILITY-REMOVAL-001 / user Task 01.

@@ -1,3 +1,16 @@
+## 2026-12-11 — AVAILABILITY-REMOVAL-002 local verification
+
+PASS:223 focused matching/Admin/invitation/acceptance/API tests across18 files; mypy350 files;
+Ruff lint/format29 changed Python files;10 retained scorer helpers AST-identical; protected paths
+and original root runtime source unchanged. Exact-main baseline and feature repository verified.
+BROAD RUN NOT GREEN:1933PASS/1FAIL/3setupERROR. Installed Pillow12.3.0 fails PNG EXIF bounded
+processing; declared dependency is13.x. Three setup errors stem from a synthetic parameter's
+Windows32767-character environment-variable limit and teardown cascade; unchanged Recap11 tests
+PASS with shortened diagnostic IDs only. Eight initial CLI failures resolved via task-local runner.
+No application dependency/timeout/assertion/skip changes, live DB/migration or release acceptance.
+Task index coverage and new document links validated at closeout. Production-status unchanged:
+no new Production evidence was collected. [Result](../project-knowledge/AVAILABILITY_REMOVAL_TASK_02_RESULT.md).
+
 ## ADMIN-KB-UNIFIED-001 — 2026-11-11
 
 250 backend tests + 1 real PostgreSQL lifecycle + 45 frontend tests PASS. TS/affected ESLint,

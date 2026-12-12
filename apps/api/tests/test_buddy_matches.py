@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 from typing import cast
 from unittest.mock import AsyncMock, MagicMock
@@ -53,20 +53,17 @@ class _ScalarRows:
 def _compatibility() -> CompatibilityScore:
     interests = CompatibilitySignalBreakdown(Fraction(1), 40, Fraction(40))
     activities = CompatibilitySignalBreakdown(Fraction(1, 2), 35, Fraction(35, 2))
-    availability = CompatibilitySignalBreakdown(Fraction(0), 15, Fraction(0))
     languages = CompatibilitySignalBreakdown(Fraction(1), 5, Fraction(5))
-    major = CompatibilitySignalBreakdown(Fraction(0), 5, Fraction(0))
+    major = CompatibilitySignalBreakdown(Fraction(0), 20, Fraction(0))
     return CompatibilityScore(
         precise_score=Fraction(125, 2),
         score=63,
         breakdown=CompatibilityBreakdown(
             interests=interests,
             activities=activities,
-            availability=availability,
             languages=languages,
             major=major,
         ),
-        reference_week_start=date(2026, 9, 28),
     )
 
 
@@ -145,8 +142,8 @@ def _session(
 
 def test_score_snapshot_contains_only_numeric_public_breakdown() -> None:
     snapshot = compatibility_score_snapshot(_compatibility())
-
-    assert snapshot["reference_week_start"] == "2026-09-28"
+    assert set(snapshot) == {"interests", "activities", "major", "languages"}
+    assert snapshot["major"] == {"similarity": 0.0, "weight": 20, "points": 0.0}
     assert snapshot["interests"] == {"similarity": 1.0, "weight": 40, "points": 40.0}
     rendered = repr(snapshot).lower()
     for forbidden in (

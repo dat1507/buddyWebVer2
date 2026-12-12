@@ -60,7 +60,6 @@ from app.services.invitation_mutations import (
 from app.services.invitation_reads import list_incoming_invitations, list_sent_invitations
 from app.services.invitation_sending import send_matching_invitation
 from app.services.matching_eligibility import get_eligible_matching_principal
-from app.services.matching_recommendations import current_reference_week_start
 from app.services.profiles import (
     ProfileUpdateConflictError,
     ProfileUpdateConflictReason,
@@ -537,7 +536,6 @@ async def _assert_mutation_contract(database_url: str) -> None:
                 locale="en",
                 page=1,
                 page_size=50,
-                reference_week_start=current_reference_week_start(NOW),
                 clock=lambda: NOW + timedelta(minutes=1),
             )
             declined_incoming = await list_incoming_invitations(
@@ -546,7 +544,6 @@ async def _assert_mutation_contract(database_url: str) -> None:
                 locale="en",
                 page=1,
                 page_size=50,
-                reference_week_start=current_reference_week_start(NOW),
                 clock=lambda: NOW + timedelta(minutes=1),
             )
             cancelled_sent = await list_sent_invitations(
@@ -555,7 +552,6 @@ async def _assert_mutation_contract(database_url: str) -> None:
                 locale="en",
                 page=1,
                 page_size=50,
-                reference_week_start=current_reference_week_start(NOW),
                 clock=lambda: NOW + timedelta(minutes=1),
             )
             cancelled_incoming = await list_incoming_invitations(
@@ -564,7 +560,6 @@ async def _assert_mutation_contract(database_url: str) -> None:
                 locale="en",
                 page=1,
                 page_size=50,
-                reference_week_start=current_reference_week_start(NOW),
                 clock=lambda: NOW + timedelta(minutes=1),
             )
             assert invitation_ids[1] not in {item.id for item in declined_sent.items}
@@ -680,7 +675,6 @@ async def _assert_mutation_contract(database_url: str) -> None:
                 locale="en",
                 page=1,
                 page_size=50,
-                reference_week_start=current_reference_week_start(NOW),
                 clock=lambda: NOW + timedelta(minutes=1),
             )
             assert invitation_ids[11] not in {item.id for item in sent.items}

@@ -33,7 +33,6 @@ from app.services.matching_eligibility import (
     load_matching_pair_scoring_profiles,
     matching_pair_is_eligible,
 )
-from app.services.matching_recommendations import current_reference_week_start
 from app.services.matching_scoring import score_eligible_pair
 
 MATCHING_INVITATION_ACCEPTED = "MATCHING_INVITATION_ACCEPTED"
@@ -243,7 +242,6 @@ async def accept_matching_invitation(
         recipient,
         scoring_profiles[0],
         scoring_profiles[1],
-        reference_week_start=current_reference_week_start(accepted_at),
     )
 
     invitation.accept(at=accepted_at)

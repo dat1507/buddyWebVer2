@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import os
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 from pathlib import Path
 from uuid import UUID, uuid4
@@ -51,16 +51,14 @@ def _migration_config() -> Config:
 
 def _compatibility() -> CompatibilityScore:
     return CompatibilityScore(
-        precise_score=Fraction(3, 4) * 100,
-        score=75,
+        precise_score=Fraction(155, 2),
+        score=78,
         breakdown=CompatibilityBreakdown(
             interests=CompatibilitySignalBreakdown(Fraction(1), 40, Fraction(40)),
             activities=CompatibilitySignalBreakdown(Fraction(1, 2), 35, Fraction(35, 2)),
-            availability=CompatibilitySignalBreakdown(Fraction(1), 15, Fraction(15)),
             languages=CompatibilitySignalBreakdown(Fraction(0), 5, Fraction(0)),
-            major=CompatibilitySignalBreakdown(Fraction(1, 2), 5, Fraction(5, 2)),
+            major=CompatibilitySignalBreakdown(Fraction(1), 20, Fraction(20)),
         ),
-        reference_week_start=date(2026, 9, 28),
     )
 
 
@@ -207,7 +205,7 @@ async def _assert_upgrade_and_concurrency(database_url: str) -> None:
             )
             assert len(matches) == 3
             assert all(match.status is MatchStatus.ACTIVE for match in matches)
-            assert all(match.score == 75 for match in matches)
+            assert all(match.score == 78 for match in matches)
             assert (
                 sum(
                     user_ids[0] in {match.participant_one_user_id, match.participant_two_user_id}
@@ -219,10 +217,8 @@ async def _assert_upgrade_and_concurrency(database_url: str) -> None:
             for match in matches:
                 serialized = repr(match.score_breakdown).lower()
                 assert set(match.score_breakdown) == {
-                    "reference_week_start",
                     "interests",
                     "activities",
-                    "availability",
                     "languages",
                     "major",
                 }

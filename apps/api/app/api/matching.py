@@ -64,7 +64,6 @@ from app.services.matching_recommendations import (
     MAX_RECOMMENDATION_PAGE_SIZE,
     MatchingRecommendationCapacityError,
     MatchingRecommendationStateError,
-    current_reference_week_start,
     list_ranked_matching_recommendations,
 )
 
@@ -127,7 +126,6 @@ async def read_matching_recommendations(
             locale=locale,
             page=page,
             page_size=page_size,
-            reference_week_start=current_reference_week_start(),
         )
     except MatchingRecommendationStateError:
         raise HTTPException(
@@ -208,7 +206,6 @@ async def read_incoming_invitations(
             locale=locale,
             page=page,
             page_size=page_size,
-            reference_week_start=current_reference_week_start(),
         )
     except InvitationReadStateError:
         raise HTTPException(
@@ -246,7 +243,6 @@ async def read_sent_invitations(
             locale=locale,
             page=page,
             page_size=page_size,
-            reference_week_start=current_reference_week_start(),
         )
     except InvitationReadStateError:
         raise HTTPException(

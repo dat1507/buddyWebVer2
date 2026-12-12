@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import os
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from fractions import Fraction
 from pathlib import Path
 from typing import cast
@@ -57,16 +57,14 @@ def _migration_config() -> Config:
 
 def _compatibility() -> CompatibilityScore:
     return CompatibilityScore(
-        precise_score=Fraction(75),
-        score=75,
+        precise_score=Fraction(155, 2),
+        score=78,
         breakdown=CompatibilityBreakdown(
             interests=CompatibilitySignalBreakdown(Fraction(1), 40, Fraction(40)),
             activities=CompatibilitySignalBreakdown(Fraction(1, 2), 35, Fraction(35, 2)),
-            availability=CompatibilitySignalBreakdown(Fraction(1), 15, Fraction(15)),
             languages=CompatibilitySignalBreakdown(Fraction(0), 5, Fraction(0)),
-            major=CompatibilitySignalBreakdown(Fraction(1, 2), 5, Fraction(5, 2)),
+            major=CompatibilitySignalBreakdown(Fraction(1), 20, Fraction(20)),
         ),
-        reference_week_start=date(2026, 9, 28),
     )
 
 
@@ -192,9 +190,7 @@ async def _assert_type_update_match_races(database_url: str) -> None:
         async with factory() as profile_winner_session:
             owner = cast(
                 User | None,
-                await profile_winner_session.scalar(
-                    select(User).where(User.id == user_ids[0])
-                ),
+                await profile_winner_session.scalar(select(User).where(User.id == user_ids[0])),
             )
             assert owner is not None
             await update_own_profile(
@@ -255,12 +251,15 @@ async def _assert_type_update_match_races(database_url: str) -> None:
                 },
             )
         assert await _activate(factory, second_match_invitation_id) == "CREATED"
-        assert await _change_type(
-            factory,
-            user_ids[2],
-            expected_version=1,
-            student_type=StudentType.INTERNATIONAL,
-        ) == ProfileUpdateConflictReason.STUDENT_TYPE_LOCKED_ACTIVE_MATCH.value
+        assert (
+            await _change_type(
+                factory,
+                user_ids[2],
+                expected_version=1,
+                student_type=StudentType.INTERNATIONAL,
+            )
+            == ProfileUpdateConflictReason.STUDENT_TYPE_LOCKED_ACTIVE_MATCH.value
+        )
 
         async with factory() as verification_session:
             profiles = tuple(
@@ -278,9 +277,7 @@ async def _assert_type_update_match_races(database_url: str) -> None:
             matches = tuple((await verification_session.scalars(select(BuddyMatch))).all())
             assert len(matches) == 2
             assert {
-                frozenset(
-                    (match.participant_one_user_id, match.participant_two_user_id)
-                )
+                frozenset((match.participant_one_user_id, match.participant_two_user_id))
                 for match in matches
             } == {
                 frozenset((user_ids[2], user_ids[3])),
@@ -309,9 +306,7 @@ def test_live_profile_type_update_and_match_activation_are_serialized(
 ) -> None:
     database_url = os.getenv("PROFILEV2001_TEST_DATABASE_URL")
     if not database_url:
-        pytest.skip(
-            "Set PROFILEV2001_TEST_DATABASE_URL for disposable PROFILE-V2-001 acceptance."
-        )
+        pytest.skip("Set PROFILEV2001_TEST_DATABASE_URL for disposable PROFILE-V2-001 acceptance.")
     parsed_url = make_url(database_url)
     if (
         parsed_url.host != "127.0.0.1"

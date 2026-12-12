@@ -287,7 +287,9 @@ def test_candidate_query_excludes_only_active_match_pairs_in_both_directions() -
     assert "matches.status =" in sql
     # One self-exclusion plus both ACTIVE-Match participant orientations.
     assert parameter_values.count(CURRENT_USER_ID) == 3
-    assert any(value == "ACTIVE" or getattr(value, "value", None) == "ACTIVE" for value in parameter_values)
+    assert any(
+        value == "ACTIVE" or getattr(value, "value", None) == "ACTIVE" for value in parameter_values
+    )
     assert "matching_invitations" not in sql
 
 
@@ -305,17 +307,18 @@ def test_candidate_query_fails_closed_when_current_semester_is_missing() -> None
     assert "users.semester_id is null" in sql
 
 
+@pytest.mark.parametrize(
+    "legacy_schedule",
+    [None, {"timezone": "Not/AZone", "slots": []}, {"timezone": "UTC", "slots": [{"bad": "data"}]}],
+)
 @pytest.mark.anyio
-async def test_candidate_projection_batches_catalog_and_custom_preferences_without_n_plus_one() -> (
-    None
-):
+async def test_candidate_projection_batches_catalog_and_custom_preferences_without_n_plus_one(
+    legacy_schedule: dict[str, object] | None,
+) -> None:
     catalog_profile = _candidate_profile(
         profile_id=CANDIDATE_PROFILE_ID,
         display_name="Alex",
-        availability={
-            "timezone": "Europe/Berlin",
-            "slots": [{"weekday": 2, "start_minute": 1080, "end_minute": 1200}],
-        },
+        availability=legacy_schedule,
     )
     custom_profile = _candidate_profile(
         profile_id=CUSTOM_PROFILE_ID,
@@ -392,9 +395,8 @@ async def test_candidate_projection_batches_catalog_and_custom_preferences_witho
     assert [value.label for value in result[0].activities] == ["Wandern", "Board Games"]
     assert [value.label for value in result[1].interests] == ["Formula 1"]
     assert result[1].languages[0].proficiency is LanguageProficiency.INTERMEDIATE
-    assert result[0].availability is not None
-    assert result[0].availability.timezone == "Europe/Berlin"
-    assert result[1].availability is None
+    assert "availability" not in result[0].model_dump()
+    assert "availability" not in result[1].model_dump()
     assert result[0].full_name == "Alex Legal Name"
     assert result[0].bio == "About Alex"
     assert result[0].study_year == 3

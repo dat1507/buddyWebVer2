@@ -1,3 +1,20 @@
+## 2026-12-11 — Availability removal Task02 result
+
+| Task | Current status | Continuation |
+| --- | --- | --- |
+| [AVAILABILITY-REMOVAL-001](docs/implementation/tasks/AVAILABILITY-REMOVAL-001.md) | DONE — ASSESSMENT | Preserved; newer Task02 addendum records scope coupling |
+| [AVAILABILITY-REMOVAL-002](docs/implementation/tasks/AVAILABILITY-REMOVAL-002.md) | DONE — LOCAL MATCHING VERIFIED | 223 focused PASS; broader dependency/environment gate open |
+| Task03 frontend | READY — NOT ASSIGNED | Owner's next instruction; exact feature repository below |
+| Tasks04–07 | NOT STARTED | Sequential dependencies retained |
+
+Implementation: `.local/availability-implementation`, feature/remove-availability-restructure-matching,
+exact-main1d765fa baseline. Original root code/work remains untouched. Four weights40/35/20/5;
+no missing-weight renormalization. Shared matching DTO/caller/snapshot transition included in Task02.
+No migration/data rewrite or release. Old frontend and old saved snapshots remain incompatible.
+Full non-live backend1933PASS/1FAIL/3setupERROR; isolated Recap11PASS. Installed Pillow12.3.0
+versus committed13.x prevents a full backend gate PASS. No test timeout/skip or dependency patch.
+[Task02 result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_02_RESULT.md).
+
 ## 2026-11-11 — ADMIN-KB-UNIFIED-001 DONE — LOCAL VERIFIED
 
 TASK_ID: NONE. ADMIN-KB-UNIFIED-001 DONE — LOCAL VERIFIED; owner local acceptance pending.
