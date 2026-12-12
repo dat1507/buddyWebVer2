@@ -14,6 +14,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     Uuid,
+    select,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.engine import make_url
@@ -63,7 +64,6 @@ def test_student_profile_has_one_user_owner_and_only_profile_fields() -> None:
         "home_university",
         "arrival_date",
         "departure_date",
-        "availability",
         "preferences",
         "matching_opt_in",
         "version",
@@ -111,7 +111,6 @@ def test_student_profile_supports_nullable_drafts_and_bounded_fields() -> None:
         "home_university",
         "arrival_date",
         "departure_date",
-        "availability",
         "preferences",
         "onboarding_completed_at",
     }
@@ -121,7 +120,6 @@ def test_student_profile_supports_nullable_drafts_and_bounded_fields() -> None:
     assert table.c.student_type.type.enum_class is StudentType
     assert table.c.student_type.type.enums == ["VIETNAMESE", "INTERNATIONAL"]
     assert table.c.student_type.type.schema == APPLICATION_SCHEMA
-    assert isinstance(table.c.availability.type, JSONB)
     assert isinstance(table.c.preferences.type, JSONB)
     assert _constraint_names(table) == {
         "ck_student_profiles_full_name_length",
@@ -129,7 +127,6 @@ def test_student_profile_supports_nullable_drafts_and_bounded_fields() -> None:
         "ck_student_profiles_study_year_range",
         "ck_student_profiles_bio_length",
         "ck_student_profiles_date_order",
-        "ck_student_profiles_availability_object",
         "ck_student_profiles_preferences_object",
         "ck_student_profiles_version_positive",
     }
@@ -271,3 +268,11 @@ def test_postgresql_ddl_matches_profile_contract() -> None:
         "create unique index uq_profile_photos_one_avatar_per_profile "
         "on app_private.profile_photos (profile_id) where is_avatar and deleted_at is null"
     }
+
+
+def test_profile_orm_queries_do_not_select_the_removed_schedule_column() -> None:
+    statement = str(select(StudentProfile)).lower()
+    assert "student_profiles.availability" not in statement
+    assert "student_profiles.preferences" in statement
+    assert "student_profiles.matching_opt_in" in statement
+    assert not hasattr(StudentProfile, "availability")

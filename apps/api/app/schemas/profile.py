@@ -5,7 +5,6 @@ from __future__ import annotations
 from datetime import date
 from typing import Self
 from uuid import UUID
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import (
     BaseModel,
@@ -22,84 +21,6 @@ from pydantic import (
 from app.models import StudentType
 from app.schemas.profile_catalog import ProfileLanguageSelection
 from app.schemas.profile_photo import ProfilePhotoResponse
-
-
-class WeeklyAvailabilitySlot(BaseModel):
-    """One ISO-weekday interval measured in local minutes from midnight."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    weekday: StrictInt = Field(ge=1, le=7)
-    start_minute: StrictInt = Field(ge=0, le=1439)
-    end_minute: StrictInt = Field(ge=0, le=1440)
-
-    @model_validator(mode="after")
-    def reject_zero_length_slot(self) -> Self:
-        if self.start_minute == self.end_minute:
-            raise ValueError("Availability slots must have a positive duration.")
-        return self
-
-
-def _normalized_slots(slots: list[WeeklyAvailabilitySlot]) -> list[WeeklyAvailabilitySlot]:
-    normalized: list[WeeklyAvailabilitySlot] = []
-    for slot in slots:
-        if slot.end_minute > slot.start_minute:
-            normalized.append(slot)
-            continue
-
-        normalized.append(
-            WeeklyAvailabilitySlot(
-                weekday=slot.weekday,
-                start_minute=slot.start_minute,
-                end_minute=1440,
-            )
-        )
-        if slot.end_minute > 0:
-            normalized.append(
-                WeeklyAvailabilitySlot(
-                    weekday=1 if slot.weekday == 7 else slot.weekday + 1,
-                    start_minute=0,
-                    end_minute=slot.end_minute,
-                )
-            )
-
-    normalized.sort(key=lambda value: (value.weekday, value.start_minute, value.end_minute))
-    previous: WeeklyAvailabilitySlot | None = None
-    for slot in normalized:
-        if (
-            previous is not None
-            and previous.weekday == slot.weekday
-            and slot.start_minute < previous.end_minute
-        ):
-            raise ValueError("Availability slots must not overlap.")
-        previous = slot
-    return normalized
-
-
-class WeeklyAvailability(BaseModel):
-    """Canonical weekly availability with an IANA timezone and split overnight slots."""
-
-    model_config = ConfigDict(extra="forbid")
-
-    timezone: StrictStr
-    slots: list[WeeklyAvailabilitySlot] = Field(default_factory=list, max_length=100)
-
-    @field_validator("timezone")
-    @classmethod
-    def validate_timezone(cls, value: str) -> str:
-        candidate = value.strip()
-        if not candidate or len(candidate) > 64:
-            raise ValueError("Availability timezone is invalid.")
-        try:
-            ZoneInfo(candidate)
-        except (ValueError, ZoneInfoNotFoundError) as error:
-            raise ValueError("Availability timezone is invalid.") from error
-        return candidate
-
-    @field_validator("slots")
-    @classmethod
-    def normalize_slots(cls, value: list[WeeklyAvailabilitySlot]) -> list[WeeklyAvailabilitySlot]:
-        return _normalized_slots(value)
 
 
 class ProfilePreferences(BaseModel):
@@ -152,7 +73,6 @@ class ProfileUpdate(BaseModel):
     home_university: StrictStr | None = None
     arrival_date: date | None = None
     departure_date: date | None = None
-    availability: WeeklyAvailability | None = None
     preferences: ProfilePreferences | None = None
     matching_opt_in: StrictBool | None = None
 
@@ -216,7 +136,6 @@ class OwnProfileResponse(BaseModel):
     home_university: str | None
     arrival_date: date | None
     departure_date: date | None
-    availability: WeeklyAvailability | None
     preferences: ProfilePreferences | None
     matching_opt_in: bool
     version: int

@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from app.models import StudentType
-from app.schemas import ProfilePreferences, ProfileUpdate, WeeklyAvailability
+from app.schemas import ProfilePreferences, ProfileUpdate
 
 
 @pytest.mark.parametrize(
@@ -22,6 +22,7 @@ from app.schemas import ProfilePreferences, ProfileUpdate, WeeklyAvailability
         "deleted_at",
         "interests",
         "languages",
+        "availability",
     ],
 )
 def test_profile_update_forbids_owner_authorization_and_derived_fields(field_name: str) -> None:
@@ -75,46 +76,6 @@ def test_profile_update_normalizes_bounded_text_and_domain_values() -> None:
     assert update.study_year == 3
     assert update.arrival_date == date(2026, 10, 1)
     assert update.matching_opt_in is False
-
-
-def test_weekly_availability_splits_overnight_slots_and_sorts_iso_weekdays() -> None:
-    availability = WeeklyAvailability.model_validate(
-        {
-            "timezone": "Europe/Berlin",
-            "slots": [
-                {"weekday": 2, "start_minute": 1380, "end_minute": 60},
-                {"weekday": 1, "start_minute": 600, "end_minute": 720},
-            ],
-        }
-    )
-
-    assert [slot.model_dump() for slot in availability.slots] == [
-        {"weekday": 1, "start_minute": 600, "end_minute": 720},
-        {"weekday": 2, "start_minute": 1380, "end_minute": 1440},
-        {"weekday": 3, "start_minute": 0, "end_minute": 60},
-    ]
-
-
-def test_weekly_availability_rejects_invalid_timezone_zero_length_and_overlap() -> None:
-    with pytest.raises(ValidationError, match="timezone is invalid"):
-        WeeklyAvailability.model_validate({"timezone": "Not/A_Zone", "slots": []})
-    with pytest.raises(ValidationError, match="positive duration"):
-        WeeklyAvailability.model_validate(
-            {
-                "timezone": "UTC",
-                "slots": [{"weekday": 1, "start_minute": 60, "end_minute": 60}],
-            }
-        )
-    with pytest.raises(ValidationError, match="must not overlap"):
-        WeeklyAvailability.model_validate(
-            {
-                "timezone": "UTC",
-                "slots": [
-                    {"weekday": 1, "start_minute": 60, "end_minute": 180},
-                    {"weekday": 1, "start_minute": 120, "end_minute": 240},
-                ],
-            }
-        )
 
 
 def test_profile_preferences_are_bounded_structured_and_duplicate_free() -> None:

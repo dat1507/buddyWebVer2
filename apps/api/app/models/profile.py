@@ -72,10 +72,6 @@ class StudentProfile(Base):
             name="ck_student_profiles_date_order",
         ),
         CheckConstraint(
-            "availability IS NULL OR jsonb_typeof(availability) = 'object'",
-            name="ck_student_profiles_availability_object",
-        ),
-        CheckConstraint(
             "preferences IS NULL OR jsonb_typeof(preferences) = 'object'",
             name="ck_student_profiles_preferences_object",
         ),
@@ -108,7 +104,6 @@ class StudentProfile(Base):
     home_university: Mapped[str | None] = mapped_column(Text, nullable=True)
     arrival_date: Mapped[date | None] = mapped_column(Date, nullable=True)
     departure_date: Mapped[date | None] = mapped_column(Date, nullable=True)
-    availability: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
     preferences: Mapped[dict[str, object] | None] = mapped_column(JSONB, nullable=True)
     matching_opt_in: Mapped[bool] = mapped_column(
         Boolean,

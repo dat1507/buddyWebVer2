@@ -1,3 +1,11 @@
+## 2026-12-11 - Task04 and Task03 closeout
+
+PASS:547 focused backend/29files;final guide9;strict mypy350;Ruff lint/format10;whitespace;
+protected Event/audit/migration/config/dependency paths unchanged. Frontend1001PASS/102files,
+136 focused/static/build retained;owner final matrix16/16PASS. Exact-lockfile/Pillow, full backend,
+migrated PostgreSQL/security/recovery/hosted and Production acceptance are NOT claimed.
+[Task04 result](../project-knowledge/AVAILABILITY_REMOVAL_TASK_04_RESULT.md).
+
 ## 2026-12-11 - Task03 final browser acceptance
 
 Owner refreshed matrix:16/16PASS, all overflow=false/correct=true/obsolete=false/controls=true,

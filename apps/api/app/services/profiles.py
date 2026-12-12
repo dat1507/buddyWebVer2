@@ -12,7 +12,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import StudentProfile, StudentType, User, UserRole
-from app.schemas.profile import ProfilePreferences, ProfileUpdate, WeeklyAvailability
+from app.schemas.profile import ProfilePreferences, ProfileUpdate
 from app.services.buddy_match_policy import (
     BuddyParticipantStateError,
     has_active_buddy_match,
@@ -37,7 +37,6 @@ _MUTABLE_FIELDS: Final = frozenset(
         "home_university",
         "arrival_date",
         "departure_date",
-        "availability",
         "preferences",
         "matching_opt_in",
     }
@@ -141,20 +140,11 @@ async def get_or_create_own_profile_for_update(
     return await _get_or_create_own_profile(session, owner, for_update=True)
 
 
-def _availability_value(value: WeeklyAvailability) -> dict[str, object]:
-    return {
-        "timezone": value.timezone,
-        "slots": [slot.model_dump() for slot in value.slots],
-    }
-
-
 def _update_values(update: ProfileUpdate) -> dict[str, object | None]:
     changes: dict[str, object | None] = {}
     for field_name in update.model_fields_set.intersection(_MUTABLE_FIELDS):
         value = getattr(update, field_name)
-        if isinstance(value, WeeklyAvailability):
-            changes[field_name] = _availability_value(value)
-        elif isinstance(value, ProfilePreferences):
+        if isinstance(value, ProfilePreferences):
             continue
         else:
             changes[field_name] = value

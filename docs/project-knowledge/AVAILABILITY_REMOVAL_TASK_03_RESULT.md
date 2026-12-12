@@ -99,3 +99,10 @@ Task03 acceptance is complete locally: focused136 tests, static/build and final1
 matrix. Exact dependency reproduction and final cross-feature/release regression remain explicit
 Task06 gates, not Task03 claims. The ongoing broad frontend run will be recorded separately.
 Task04 is now assigned under the owner's existing instruction; no publish authorization exists.
+
+## Broader frontend regression closeout - 2026-12-11
+
+The resumed two-worker run completed1001 PASS across102 files in706.32s, with no test config,
+timeout/assertion/skip change. This replaces the interrupted-run limitation for local frontend
+regression only. Cached dependency versions remain different from the committed lockfile; no
+exact-environment CI or release PASS is implied. Final owner matrix16/16PASS remains accepted.

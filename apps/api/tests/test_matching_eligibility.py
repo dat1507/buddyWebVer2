@@ -122,7 +122,7 @@ def _candidate_profile(
     display_name: str,
     availability: dict[str, object] | None = None,
 ) -> StudentProfile:
-    return StudentProfile(
+    profile = StudentProfile(
         id=profile_id,
         user_id=UUID(int=profile_id.int + 100),
         full_name=f"{display_name} Legal Name",
@@ -133,10 +133,13 @@ def _candidate_profile(
         study_year=3,
         bio=f"About {display_name}",
         home_university="Example University",
-        availability=availability,
         matching_opt_in=True,
         version=2,
     )
+
+    # Old persisted values are deliberately unmapped and never read by matching.
+    profile.__dict__["availability"] = availability
+    return profile
 
 
 def _avatar(profile_id: UUID, photo_id: UUID) -> ProfilePhoto:

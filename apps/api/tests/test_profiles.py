@@ -228,7 +228,7 @@ async def test_update_validates_merged_date_order_before_mutation() -> None:
 
 
 @pytest.mark.anyio
-async def test_update_normalizes_availability_and_validates_active_activity_ids() -> None:
+async def test_update_validates_active_activity_ids_without_schedule_payload() -> None:
     owner = _user()
     profile = _profile(owner, version=3)
     activity_id = uuid4()
@@ -248,30 +248,17 @@ async def test_update_normalizes_availability_and_validates_active_activity_ids(
     update = ProfileUpdate.model_validate(
         {
             "version": 3,
-            "availability": {
-                "timezone": "Asia/Ho_Chi_Minh",
-                "slots": [{"weekday": 5, "start_minute": 1320, "end_minute": 60}],
-            },
             "preferences": {"preferred_activity_ids": [str(activity_id)]},
         }
     )
 
     await update_own_profile(session, owner, update)
 
-    assert profile.availability == {
-        "timezone": "Asia/Ho_Chi_Minh",
-        "slots": [
-            {"weekday": 5, "start_minute": 1320, "end_minute": 1440},
-            {"weekday": 6, "start_minute": 0, "end_minute": 60},
-        ],
-    }
     assert profile.preferences is None
     assert profile.version == 4
     assert mock.scalars.await_count == 2
     attached = list(mock.add_all.call_args.args[0])
-    assert [(item.profile_id, item.activity_id) for item in attached] == [
-        (profile.id, activity_id)
-    ]
+    assert [(item.profile_id, item.activity_id) for item in attached] == [(profile.id, activity_id)]
 
 
 @pytest.mark.anyio
@@ -335,9 +322,7 @@ async def test_student_type_actual_change_without_active_match_succeeds() -> Non
     locked_users = MagicMock()
     locked_users.all.return_value = [owner]
     mock.scalars.return_value = locked_users
-    update = ProfileUpdate.model_validate(
-        {"version": 2, "student_type": "INTERNATIONAL"}
-    )
+    update = ProfileUpdate.model_validate({"version": 2, "student_type": "INTERNATIONAL"})
 
     await update_own_profile(session, owner, update)
 
@@ -381,10 +366,7 @@ async def test_active_match_rejects_student_type_change_atomically(
     with pytest.raises(ProfileUpdateConflictError) as raised:
         await update_own_profile(session, owner, update)
 
-    assert (
-        raised.value.reason
-        is ProfileUpdateConflictReason.STUDENT_TYPE_LOCKED_ACTIVE_MATCH
-    )
+    assert raised.value.reason is ProfileUpdateConflictReason.STUDENT_TYPE_LOCKED_ACTIVE_MATCH
     assert profile.student_type is current_type
     assert profile.display_name == "Existing"
     assert profile.version == 4
@@ -401,9 +383,7 @@ async def test_active_match_allows_same_student_type_payload_with_existing_seman
     locked_users = MagicMock()
     locked_users.all.return_value = [owner]
     mock.scalars.return_value = locked_users
-    update = ProfileUpdate.model_validate(
-        {"version": 6, "student_type": "VIETNAMESE"}
-    )
+    update = ProfileUpdate.model_validate({"version": 6, "student_type": "VIETNAMESE"})
 
     await update_own_profile(session, owner, update)
 
@@ -420,9 +400,7 @@ async def test_active_match_does_not_lock_unrelated_profile_fields() -> None:
     profile.student_type = StudentType.VIETNAMESE
     mock, session = _session()
     mock.scalar.return_value = profile
-    update = ProfileUpdate.model_validate(
-        {"version": 3, "display_name": "Still editable"}
-    )
+    update = ProfileUpdate.model_validate({"version": 3, "display_name": "Still editable"})
 
     await update_own_profile(session, owner, update)
 
@@ -443,9 +421,7 @@ async def test_stale_version_precedes_active_match_conflict_without_mutation() -
     locked_users = MagicMock()
     locked_users.all.return_value = [owner]
     mock.scalars.return_value = locked_users
-    update = ProfileUpdate.model_validate(
-        {"version": 7, "student_type": "INTERNATIONAL"}
-    )
+    update = ProfileUpdate.model_validate({"version": 7, "student_type": "INTERNATIONAL"})
 
     with pytest.raises(ProfileVersionConflictError, match="stale"):
         await update_own_profile(session, owner, update)

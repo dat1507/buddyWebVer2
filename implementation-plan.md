@@ -1,3 +1,16 @@
+## 2026-12-11 - Tasks03/04 locally verified
+
+| Task | Status | Evidence / continuation |
+| --- | --- | --- |
+| [Task03](docs/implementation/tasks/AVAILABILITY-REMOVAL-003.md) | DONE - LOCAL FRONTEND VERIFIED |136 focused;1001 full/102files;static/build;owner16/16matrixPASS |
+| [Task04](docs/implementation/tasks/AVAILABILITY-REMOVAL-004.md) | DONE - LOCAL BACKEND/API VERIFIED |547 focused backend/29files;guide9;mypy350;Ruff10 PASS |
+| Task05 | READY FOR OWNER SELECTION |Snapshot conversion/physical schema cleanup and isolated recovery; focused contract required |
+| Tasks06/07 | NOT STARTED |Exact dependencies/Pillow/full migrated-system regression and final reconciliation |
+
+NOT READY TO PUBLISH. Local frontend dependency mismatch and known backend Pillow issue remain
+release gates; physical database column and old snapshots have not changed. No migration/release.
+[Readiness](docs/project-knowledge/AVAILABILITY_REMOVAL_RELEASE_READINESS.md).
+
 ## 2026-12-11 - Task03 accepted; Task04 executing
 
 Task03 DONE - LOCAL FRONTEND VERIFIED (136 focused tests/static/build; owner16/16matrixPASS).

@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 from pathlib import Path
+from typing import Literal
 
 import pytest
 from pydantic import ValidationError
@@ -340,3 +341,12 @@ def test_cli_invalid_utf8_has_generic_diagnostic_without_traceback() -> None:
     )
     assert result.returncode == 2 and result.stdout == b""
     assert result.stderr.strip() == b"Enter a UTF-8 question."
+
+
+@pytest.mark.parametrize("language", ["en", "de"])
+def test_matching_guide_uses_the_current_four_signals(language: Literal["en", "de"]) -> None:
+    entry = next(entry for entry in load_knowledge() if entry.id == "website-matching")
+    answer = entry.localized(language).answer
+    assert all(weight in answer for weight in ("40%", "35%", "20%", "5%"))
+    assert "availability" not in answer.lower()
+    assert "verfügbarkeit" not in answer.lower()

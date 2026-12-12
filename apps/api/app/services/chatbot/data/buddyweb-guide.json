@@ -100,18 +100,18 @@
     "id": "website-matching",
     "category": "buddyweb-guide",
     "status": "verified_code",
-    "verified_on": "2026-10-22",
+    "verified_on": "2026-12-11",
     "sources": [
       {
-        "title": "Implemented BuddyWeb source (local main)",
+        "title": "Implemented BuddyWeb source (local removal candidate)",
         "reference": "apps/api/app/services/matching_eligibility.py"
       },
       {
-        "title": "Implemented BuddyWeb source (local main)",
+        "title": "Implemented BuddyWeb source (local removal candidate)",
         "reference": "apps/api/app/services/matching_scoring.py"
       },
       {
-        "title": "Implemented BuddyWeb source (local main)",
+        "title": "Implemented BuddyWeb source (local removal candidate)",
         "reference": "apps/web/src/pages/user/matching-page.tsx"
       }
     ],
@@ -121,7 +121,7 @@
         "How do recommendations work?",
         "How can I find a Buddy?"
       ],
-      "answer": "Verify your email, complete your profile and opt in to matching. On /user/matching, eligible peers are ranked using shared interests, activities, availability and languages. Compatibility is a recommendation, not an automatic assignment. Send an invitation to request a connection.",
+      "answer": "Verify your email, complete your profile and opt in to matching. On /user/matching, eligible peers are ranked using shared interests (40%), activities (35%), study program (20%) and languages (5%). Compatibility is a recommendation, not an automatic assignment. Send an invitation to request a connection.",
       "keywords": []
     },
     "de": {
@@ -130,7 +130,7 @@
         "Wie funktionieren Empfehlungen?",
         "Wie finde ich einen Buddy?"
       ],
-      "answer": "Bestätige deine E-Mail, vervollständige dein Profil und aktiviere Matching. Unter /user/matching werden berechtigte Mitstudierende anhand gemeinsamer Interessen, Aktivitäten, Verfügbarkeit und Sprachen sortiert. Kompatibilität ist eine Empfehlung, keine automatische Zuweisung. Sende eine Einladung, um eine Verbindung anzufragen.",
+      "answer": "Bestätige deine E-Mail, vervollständige dein Profil und aktiviere Matching. Unter /user/matching werden berechtigte Mitstudierende anhand gemeinsamer Interessen (40%), Aktivitäten (35%), Studiengang (20%) und Sprachen (5%) sortiert. Kompatibilität ist eine Empfehlung, keine automatische Zuweisung. Sende eine Einladung, um eine Verbindung anzufragen.",
       "keywords": []
     }
   },

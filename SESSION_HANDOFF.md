@@ -1,3 +1,18 @@
+## 2026-12-11 - Tasks03/04 locally complete; stop before Task05
+
+TASK_ID: NONE. Task03 DONE - LOCAL FRONTEND VERIFIED; Task04 DONE - LOCAL BACKEND/API VERIFIED.
+Feature repo `.local/availability-implementation`, branch feature/remove-availability-restructure-matching.
+Task03:136 focused,1001 full frontend/102files, static/build PASS on cached dependencies;
+owner-refreshed EN/DE onboarding/edit1440/768/390/320matrix16/16PASS, no overflow.
+Task04:547 focused backend/29files, final guide9, strict mypy350 and Ruff10 PASS.
+No physical schema/snapshot/data/Production/provider/config/dependency changes or release actions.
+NOT READY TO PUBLISH: Task05 snapshot migration/column cleanup/recovery, Task06 exact dependencies/
+Pillow/full migrated-system/hosted gates, Task07 final docs and separate release approval remain.
+Next owner-selected executable lane: Task05, with focused contract and recovery preconditions.
+Do not implement Task05 or publish automatically. Preserve original root runtime and dirty work.
+[Task04 result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_04_RESULT.md).
+[Readiness](docs/project-knowledge/AVAILABILITY_REMOVAL_RELEASE_READINESS.md).
+
 ## 2026-12-11 - Task03 accepted; Task04 assigned
 
 TASK_ID: AVAILABILITY-REMOVAL-004. IN PROGRESS.

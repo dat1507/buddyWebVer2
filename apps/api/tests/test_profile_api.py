@@ -146,7 +146,6 @@ def _expected_profile(profile: StudentProfile) -> dict[str, object]:
         "home_university": profile.home_university,
         "arrival_date": profile.arrival_date.isoformat() if profile.arrival_date else None,
         "departure_date": profile.departure_date.isoformat() if profile.departure_date else None,
-        "availability": profile.availability,
         "preferences": profile.preferences,
         "matching_opt_in": profile.matching_opt_in,
         "version": profile.version,
@@ -631,6 +630,7 @@ async def test_openapi_exposes_only_own_profile_dto_and_allowlisted_update() -> 
         "role",
         "email",
         "completion",
+        "availability",
         "onboarding_completed_at",
         "password",
         "password_hash",
@@ -642,6 +642,65 @@ async def test_openapi_exposes_only_own_profile_dto_and_allowlisted_update() -> 
     assert "student_type_locked" in response_properties
     assert "student_type_locked" not in update_schema["properties"]
     assert update_schema["additionalProperties"] is False
+    assert "WeeklyAvailability" not in document["components"]["schemas"]
+    assert "WeeklyAvailabilitySlot" not in document["components"]["schemas"]
     assert operations["get"]["responses"]["200"]["content"]["application/json"]["schema"] == {
         "$ref": "#/components/schemas/OwnProfileResponse"
     }
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "legacy_value",
+    [
+        None,
+        {"timezone": "UTC", "slots": []},
+        {"timezone": "legacy-private-marker", "slots": "invalid"},
+        "legacy-private-marker",
+    ],
+)
+async def test_legacy_schedule_payload_is_rejected_atomically(legacy_value: object) -> None:
+    profile = _profile(version=3)
+    mock, session = _session(_user(), profile)
+    _install(session)
+    cookies, headers = _session_evidence()
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://testserver", cookies=cookies
+    ) as client:
+        response = await client.put(
+            "/api/profile",
+            headers=headers,
+            json={
+                "version": 3,
+                "full_name": "Must not be applied",
+                "matching_opt_in": True,
+                "availability": legacy_value,
+            },
+        )
+    assert response.status_code == 422
+    assert response.headers["cache-control"] == "no-store"
+    assert "legacy-private-marker" not in response.text
+    assert profile.full_name == "Existing Student"
+    assert profile.matching_opt_in is False
+    assert profile.version == 3
+    mock.flush.assert_not_awaited()
+    mock.commit.assert_not_awaited()
+    mock.add.assert_not_called()
+
+
+@pytest.mark.anyio
+async def test_get_ignores_unmapped_malformed_legacy_schedule() -> None:
+    profile = _profile()
+    profile.__dict__["availability"] = {"timezone": "legacy-private-marker", "slots": None}
+    mock, session = _session(_user(), profile, False)
+    _install(session)
+    cookies, _headers = _session_evidence()
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://testserver", cookies=cookies
+    ) as client:
+        response = await client.get("/api/profile")
+    assert response.status_code == 200
+    assert response.json() == _expected_profile(profile)
+    assert "availability" not in response.json()
+    assert "legacy-private-marker" not in response.text
+    mock.commit.assert_awaited_once_with()

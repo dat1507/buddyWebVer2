@@ -10,8 +10,8 @@ No release action or Production mutation is authorized by a readiness request.
 | --- | --- |
 | Task01 assessment | Complete; preservation and recovery dependencies identified |
 | Task02 matching engine | Local matching verified; stored five-signal snapshots still incompatible |
-| Task03 frontend | Implemented;136 focused tests/static/build pass on cached dependencies; final browser matrix and broader regression pending |
-| Task04 backend/API | Owner authorized after Task03; implementation contract and focused changes prepared, not yet applied |
+| Task03 frontend | DONE - LOCAL FRONTEND VERIFIED;136 focused and1001 full frontend tests/static/build pass on cached dependencies; owner16/16matrixPASS |
+| Task04 backend/API | DONE - LOCAL BACKEND/API VERIFIED;547 focused tests, guide9, mypy350 and Ruff PASS |
 | Task05 schema and data | Not started; mandatory conversion of all legacy score snapshots, removal of physical schedule column/check, isolated upgrade/recovery and Semester backup compatibility |
 | Task06 regression | Not started; exact supported dependencies, backend/Pillow issue, migrated-data/API/browser/security/cross-feature checks must pass |
 | Task07 reconciliation | Not started; current architecture/API/database/user flows, inventory and final evidence must agree |
@@ -36,9 +36,9 @@ are resolved. Do not substitute a build-only result or a local mock for these re
 The local frontend dependency cache does not reproduce the committed lockfile. Offline npm ci
 failed ENOTCACHED; the online retry exited with npm's exit-handler error. No manifest/lockfile
 was changed. Browser file inspection is blocked by protocol policy, and permitted HTTP loopback
-is unreachable. Owner readback of the rebuilt synthetic16-case matrix has been requested.
-The earlier12/16 result remains historical measured evidence; no corrected responsive PASS yet.
-The broader frontend run is in progress, not a PASS until its final summary is captured.
+is unreachable. Owner supplied the refreshed synthetic16-case matrix:16/16PASS, no overflow or obsolete text.
+The earlier12/16 result remains history. Broader frontend regression completed1001PASS/102files.
+These are local/operator results, not exact-lockfile CI or a physical-device/full-backend journey.
 
 This record contains no new Production observations. Preserve the existing dated Production
 status and do not interpret older backup waivers as approval for this destructive migration.

@@ -8,6 +8,16 @@ prototype descriptions below are historical. No chatbot release is authorized by
 
 FastAPI backend for the VGU Student Companion Platform.
 
+## Availability removal API contract (local candidate)
+
+The candidate profile GET/PUT contracts do not expose or accept `availability`. A legacy field,
+including explicit null, receives sanitized422 without applying other fields. Activities and
+matching opt-in remain supported with optimistic version checks and existing CSRF/owner access.
+Recommendations, invitations and current Buddies use exactly four contributions: Interests40,
+Activities35, Study Program20 and Language5, without comparison-week metadata. The ORM no longer
+maps the schedule column. The physical column/check and stored five-signal snapshots still require
+Task05 migration and recovery verification. Do not deploy this intermediate candidate to old data.
+
 ## Local setup
 
 ```bash

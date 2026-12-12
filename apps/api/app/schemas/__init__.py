@@ -50,8 +50,6 @@ from app.schemas.profile import (
     OwnProfileResponse,
     ProfilePreferences,
     ProfileUpdate,
-    WeeklyAvailability,
-    WeeklyAvailabilitySlot,
 )
 from app.schemas.profile_catalog import (
     ActivityCatalogItem,
@@ -151,6 +149,4 @@ __all__ = [
     "SentInvitation",
     "SentInvitationListResponse",
     "SanitizedUserResponse",
-    "WeeklyAvailability",
-    "WeeklyAvailabilitySlot",
 ]

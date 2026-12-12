@@ -1,7 +1,7 @@
 # AVAILABILITY-REMOVAL-004 - Backend and API removal
 
 Date: 2026-12-11 (Asia/Saigon). Owner authorizes execution after completing Task03.
-Status: IN PROGRESS. Task03 local acceptance verified; backend implementation now assigned.
+Status: DONE - LOCAL BACKEND/API VERIFIED. Task03 local acceptance is complete.
 
 ## Objective and scope
 
@@ -36,3 +36,14 @@ No migration, live database/Production/provider changes, push/merge or deploymen
 Task04 completion is not release readiness. Task05 snapshot conversion/column removal/recovery,
 Task06 cross-feature/security/browser regression and Task07 final reconciliation remain necessary.
 A Production release still requires explicit authorization and verified backup/recovery.
+
+## Final result - 2026-12-11
+
+547 focused tests across29 files PASS; final guide/metadata selection9 PASS. Strict mypy350
+files PASS and Ruff lint/format10 edited Python files PASS. The new request/response/OpenAPI/
+ORM/legacy-payload and guide cases pass; existing profile/preferences/completion/Matching/
+Invitation/Current Buddy/Admin/security contracts remain green in this selection.
+[Full result](../../project-knowledge/AVAILABILITY_REMOVAL_TASK_04_RESULT.md).
+No live database or migration was run. Physical schema/snapshot/recovery remain Task05.
+Task03 broader frontend regression completed1001/102files PASS on cached dependencies;
+exact-lockfile and full migrated-system release gates remain Task06. Stop before Task05.
