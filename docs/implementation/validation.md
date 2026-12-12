@@ -1,3 +1,9 @@
+## 2026-12-11 - Task03 final browser acceptance
+
+Owner refreshed matrix:16/16PASS, all overflow=false/correct=true/obsolete=false/controls=true,
+no offenders. EN/DE x onboarding/edit x1440/768/390/320.136 focused/static/build retained.
+Exact dependencies/release regression remain Task06 gates. Task03 locally verified; Task04 assigned.
+
 ## 2026-12-11 - Task03 final automated evidence
 
 Task03 final automated PASS:14files/136tests; format, TypeScript, affected ESLint and build exit0.

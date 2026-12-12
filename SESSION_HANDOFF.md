@@ -1,3 +1,22 @@
+## 2026-12-11 - Task03 accepted; Task04 assigned
+
+TASK_ID: AVAILABILITY-REMOVAL-004. IN PROGRESS.
+Task03 DONE - LOCAL FRONTEND VERIFIED:136 focused tests/static/build PASS; owner refreshed
+matrix16/16PASS (EN/DE, onboarding/edit,1440/768/390/320), zero overflow/no obsolete controls.
+Exact lockfile/full release regression explicitly carried to Task06, not claimed PASS.
+Continue backend/API removal in `.local/availability-implementation`, existing feature branch.
+Task04 scope: profile schemas/services/ORM mapping/current guide/API docs and focused tests.
+No DDL/database/Production/provider/push/merge/deploy. Physical cleanup/snapshot conversion is Task05.
+
+## 2026-12-11 - Owner authorizes Task03 completion then Task04
+
+TASK_ID: AVAILABILITY-REMOVAL-003. Finish remaining acceptance, then execute
+AVAILABILITY-REMOVAL-004 under the owner's new instruction. Task04 contract prepared;
+source execution waits for Task03 acceptance. No Production, database migration or publish.
+Browser HTTP loopback remains unreachable; file-protocol inspection is blocked by browser policy.
+Owner-side readback of the rebuilt16-case synthetic matrix requested. Exact dependency install
+retry failed in npm; retain exact-lockfile/release gate. Existing source/tests evidence preserved.
+
 ## 2026-12-11 - Task03 final automated evidence
 
 TASK_ID: AVAILABILITY-REMOVAL-003. IN PROGRESS - LOCAL IMPLEMENTED / ACCEPTANCE OPEN.

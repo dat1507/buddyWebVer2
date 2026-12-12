@@ -1,3 +1,14 @@
+## 2026-12-11 - Task03 accepted; Task04 executing
+
+Task03 DONE - LOCAL FRONTEND VERIFIED (136 focused tests/static/build; owner16/16matrixPASS).
+Task04 IN PROGRESS under owner instruction. Exact-lockfile/release regression carried to Task06.
+No migration or publish.
+
+## 2026-12-11 - Task03 then Task04 owner selection
+
+Task03 acceptance IN PROGRESS. [Task04](docs/implementation/tasks/AVAILABILITY-REMOVAL-004.md)
+READY after Task03; owner now authorizes this next task. No publish or database mutation.
+
 ## 2026-12-11 - Task03 final automated evidence
 
 AVAILABILITY-REMOVAL-003 remains IN PROGRESS - LOCAL IMPLEMENTED / ACCEPTANCE OPEN.

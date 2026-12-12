@@ -1,7 +1,7 @@
 # Availability removal - Task03 result
 
 Date: 2026-12-11 (Asia/Saigon). Task: AVAILABILITY-REMOVAL-003.
-Status: IN PROGRESS - LOCAL IMPLEMENTED; acceptance gates remain open.
+Status: DONE - LOCAL FRONTEND VERIFIED; exact dependency/release regression gate carried to Task06.
 
 ## Implemented behavior
 
@@ -85,3 +85,17 @@ matrix and obtain visual/interaction acceptance; finish broader regression on th
 The retained first matrix is12/16 PASS and must not be relabelled as a final responsive PASS.
 Task03 stays assigned and IN PROGRESS. The local development server was stopped; no test runner
 is intentionally left running. Offline fixture/rebuild inputs and raw logs remain local scratch.
+
+## 2026-12-11 - Final responsive acceptance supplied by owner
+
+The owner refreshed the rebuilt matrix and supplied all16 records: EN/DE x onboarding/edit x
+1440/768/390/320px. All16 PASS: overflow=false, correct=true, obsolete=false, controls=true,
+offenders=[]. Reported scroll widths are1425/753/375/305 respectively. This verifies the wrapping
+fixes in real Chromium frames and supersedes only the earlier pending matrix gate. Historical
+12/16 evidence remains unchanged. Native screenshot/physical-device/Safari/full real-backend
+browser acceptance is not implied. The supplied records are trusted operator evidence.
+
+Task03 acceptance is complete locally: focused136 tests, static/build and final16-case layout
+matrix. Exact dependency reproduction and final cross-feature/release regression remain explicit
+Task06 gates, not Task03 claims. The ongoing broad frontend run will be recorded separately.
+Task04 is now assigned under the owner's existing instruction; no publish authorization exists.
