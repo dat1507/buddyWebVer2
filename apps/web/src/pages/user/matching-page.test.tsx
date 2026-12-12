@@ -65,14 +65,14 @@ describe('REC-004 Recommended Buddies page', () => {
     const card = await screen.findByRole('article', { name: 'Linh' })
     expect(within(card).getByText('Vietnamese student')).toBeVisible()
     expect(within(card).getByText('Computer Science')).toBeVisible()
-    expect(within(card).getByText('87%')).toBeVisible()
+    expect(within(card).getByText('83%')).toBeVisible()
     expect(within(card).queryByRole('img')).not.toBeInTheDocument()
     expect(within(card).queryByText('Photography')).not.toBeInTheDocument()
     expect(within(card).queryByText('Formula 1')).not.toBeInTheDocument()
     expect(within(card).queryByText('English · Fluent')).not.toBeInTheDocument()
     expect(within(card).queryByText('Monday, 09:00–11:00')).not.toBeInTheDocument()
     expect(within(card).queryByRole('progressbar')).not.toBeInTheDocument()
-    expect(screen.getByText('Availability comparison week: Sep 21, 2026')).toBeVisible()
+    expect(screen.queryByText('Availability comparison week: Sep 21, 2026')).not.toBeInTheDocument()
     expect(within(card).getByRole('button', { name: 'View profile' })).toBeEnabled()
     expect(within(card).getByRole('button', { name: 'Send invitation' })).toBeEnabled()
     expect(profileClient.readPhotoUrl).not.toHaveBeenCalled()
@@ -89,12 +89,13 @@ describe('REC-004 Recommended Buddies page', () => {
     expect(within(dialog).getByText('Photography')).toBeVisible()
     expect(within(dialog).getByText('Coffee chat')).toBeVisible()
     expect(within(dialog).getByText('English · Fluent')).toBeVisible()
-    expect(within(dialog).getByText('Monday, 09:00–11:00')).toBeVisible()
+    expect(within(dialog).queryByText('Monday, 09:00–11:00')).not.toBeInTheDocument()
     expect(within(dialog).getByText('75% match · 30 / 40 points')).toBeVisible()
+    expect(within(dialog).getByText('100% match · 20 / 20 points')).toBeVisible()
     expect(within(dialog).getByText('Year 3')).toBeVisible()
     expect(within(dialog).getByText('Vietnamese')).toBeVisible()
     expect(within(dialog).getByText('Vietnamese-German University')).toBeVisible()
-    expect(within(dialog).getAllByRole('progressbar')).toHaveLength(5)
+    expect(within(dialog).getAllByRole('progressbar')).toHaveLength(4)
     fireEvent.click(within(dialog).getByRole('button', { name: 'Close profile' }))
     const resultHeading = screen.getByRole('heading', { name: 'Recommendation results' })
     const invitationsHeading = screen.getByRole('heading', { name: 'Invitations' })
@@ -240,7 +241,6 @@ describe('REC-004 Recommended Buddies page', () => {
             nationality: null,
             home_university: null,
             activities: [],
-            availability: null,
           },
         },
       ],
@@ -251,7 +251,7 @@ describe('REC-004 Recommended Buddies page', () => {
     const dialog = screen.getByRole('dialog', { name: 'Profile details for Linh' })
     expect(within(dialog).getAllByText('Not provided').length).toBeGreaterThanOrEqual(6)
     expect(within(dialog).getByText('None shared')).toBeVisible()
-    expect(within(dialog).getByText('No weekly availability shared.')).toBeVisible()
+    expect(within(dialog).queryByText('No weekly availability shared.')).not.toBeInTheDocument()
   })
 
   it('renders empty and sanitized retryable error states', async () => {

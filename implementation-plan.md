@@ -1,3 +1,21 @@
+## 2026-12-11 - Task03 final automated evidence
+
+AVAILABILITY-REMOVAL-003 remains IN PROGRESS - LOCAL IMPLEMENTED / ACCEPTANCE OPEN.
+136 focused tests and static/build PASS on cached dependencies. Exact-lockfile, corrected browser
+matrix and broader regression gates OPEN; Task04 not started.
+
+## 2026-12-11 - Task03 acceptance continuation
+
+[AVAILABILITY-REMOVAL-003](docs/implementation/tasks/AVAILABILITY-REMOVAL-003.md): IN PROGRESS - LOCAL IMPLEMENTED / GATES OPEN.
+Frontend schedule removal and four-signal contracts implemented. Dependency reproduction and final
+responsive/runner acceptance remain open; do not mark DONE or start Task04.
+[Result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_03_RESULT.md).
+
+## 2026-12-11 - Task03 assigned
+
+AVAILABILITY-REMOVAL-003 IN PROGRESS - owner selected frontend cleanup.
+Task02 evidence retained; Tasks04-07 not started.
+
 ## 2026-12-11 — Availability removal Task02 result
 
 | Task | Current status | Continuation |

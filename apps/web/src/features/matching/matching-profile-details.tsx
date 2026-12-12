@@ -1,11 +1,10 @@
-import { CalendarClock, Languages } from 'lucide-react'
+import { Languages } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
 import { Typography } from '@/components/ui/typography'
 import type {
   CompatibilityExplanation,
   CompatibilitySignal,
-  MatchingAvailability,
   MatchingLanguage,
   MatchingPreference,
 } from '@/features/matching/recommendation'
@@ -14,18 +13,12 @@ import type { CatalogLocale } from '@/features/profile/profile-catalog'
 const compatibilitySignals = [
   'interests',
   'activities',
-  'availability',
-  'languages',
   'major',
+  'languages',
 ] as const satisfies readonly (keyof CompatibilityExplanation)[]
 
 function formatNumber(value: number, locale: CatalogLocale): string {
   return new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(value)
-}
-
-function minuteLabel(minutes: number): string {
-  if (minutes === 1440) return '24:00'
-  return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
 
 function PreferenceList({
@@ -97,42 +90,6 @@ function LanguageList({ values }: { values: readonly MatchingLanguage[] }) {
   )
 }
 
-function Availability({ availability }: { availability: MatchingAvailability | null }) {
-  const { t } = useTranslation()
-
-  return (
-    <div className="space-y-2">
-      <Typography variant="small" className="flex items-center gap-2 font-semibold">
-        <CalendarClock aria-hidden="true" className="size-4" />
-        {t('recommendedBuddies.availability')}
-      </Typography>
-      {!availability || availability.slots.length === 0 ? (
-        <Typography variant="muted">{t('recommendedBuddies.noAvailability')}</Typography>
-      ) : (
-        <div className="space-y-2">
-          <Typography variant="muted" className="break-all">
-            {t('recommendedBuddies.timezone', { timezone: availability.timezone })}
-          </Typography>
-          <ul
-            className="grid gap-1 text-sm sm:grid-cols-2"
-            aria-label={t('recommendedBuddies.availability')}
-          >
-            {availability.slots.map((slot, index) => (
-              <li key={`${slot.weekday}:${slot.start_minute}:${slot.end_minute}:${index}`}>
-                {t('recommendedBuddies.availabilityValue', {
-                  day: t(`recommendedBuddies.weekdays.${slot.weekday}`),
-                  start: minuteLabel(slot.start_minute),
-                  end: minuteLabel(slot.end_minute),
-                })}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-    </div>
-  )
-}
-
 function CompatibilityRow({
   name,
   signal,
@@ -147,9 +104,9 @@ function CompatibilityRow({
 
   return (
     <li className="space-y-1.5">
-      <div className="flex items-center justify-between gap-3 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm">
         <span>{label}</span>
-        <span className="whitespace-nowrap font-semibold">
+        <span className="min-w-0 break-words font-semibold">
           {t('recommendedBuddies.signalDetails', {
             similarity: formatNumber(signal.similarity * 100, locale),
             points: formatNumber(signal.points, locale),
@@ -174,7 +131,6 @@ function MatchingProfileDetails({
     interests: readonly MatchingPreference[]
     activities: readonly MatchingPreference[]
     languages: readonly MatchingLanguage[]
-    availability: MatchingAvailability | null
   }
 }) {
   const { t } = useTranslation()
@@ -183,7 +139,6 @@ function MatchingProfileDetails({
       <PreferenceList label={t('recommendedBuddies.interests')} values={profile.interests} />
       <PreferenceList label={t('recommendedBuddies.activities')} values={profile.activities} />
       <LanguageList values={profile.languages} />
-      <Availability availability={profile.availability} />
     </section>
   )
 }

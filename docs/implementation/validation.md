@@ -1,3 +1,17 @@
+## 2026-12-11 - Task03 final automated evidence
+
+Task03 final automated PASS:14files/136tests; format, TypeScript, affected ESLint and build exit0.
+Cached dependency mismatch and initial12/16 browser matrix retained; final UI and exact-lockfile
+gates open. Broad run interrupted without summary; no regression/release PASS.
+
+## 2026-12-11 - Task03 acceptance continuation
+
+Task03 frontend implemented. Contract25 PASS; latest isolated onboarding8 PASS; earlier focused135 PASS/1 test-timing FAIL.
+Initial TypeScript/affected ESLint/build PASS on cached dependency versions (not exact lockfile).
+Isolated offline npm ci failed ENOTCACHED. Browser16 cases:12 PASS, DE390/320 overflow409px;
+wrapping fixes pending final readback. No full regression/release or final visual PASS claimed.
+[Result](../project-knowledge/AVAILABILITY_REMOVAL_TASK_03_RESULT.md).
+
 ## 2026-12-11 — AVAILABILITY-REMOVAL-002 local verification
 
 PASS:223 focused matching/Admin/invitation/acceptance/API tests across18 files; mypy350 files;

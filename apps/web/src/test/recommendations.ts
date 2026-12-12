@@ -37,18 +37,13 @@ const recommendation: Recommendation = {
         is_custom: false,
       },
     ],
-    availability: {
-      timezone: 'Asia/Ho_Chi_Minh',
-      slots: [{ weekday: 1, start_minute: 540, end_minute: 660 }],
-    },
   },
-  score: 87,
+  score: 83,
   explanation: {
     interests: { similarity: 0.75, weight: 40, points: 30 },
     activities: { similarity: 0.8, weight: 35, points: 28 },
-    availability: { similarity: 0.8, weight: 15, points: 12 },
     languages: { similarity: 1, weight: 5, points: 5 },
-    major: { similarity: 1, weight: 5, points: 5 },
+    major: { similarity: 1, weight: 20, points: 20 },
   },
 }
 
@@ -58,7 +53,6 @@ const recommendationList: RecommendationList = {
   page_size: 20,
   total: 1,
   total_pages: 1,
-  reference_week_start: '2026-09-21',
 }
 
 export { recommendation, recommendationList }

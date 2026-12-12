@@ -39,7 +39,6 @@ const completeProfile: OwnProfile = {
   home_university: null,
   arrival_date: null,
   departure_date: null,
-  availability: null,
   preferences: { preferred_activity_ids: [activityId] },
   matching_opt_in: true,
   avatar: {

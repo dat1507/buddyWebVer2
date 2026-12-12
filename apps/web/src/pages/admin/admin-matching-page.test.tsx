@@ -52,7 +52,6 @@ const detail = {
     ],
     languages: [{ code: null, label: 'Thai', proficiency: 'fluent' as const, is_custom: true }],
     activities: [{ id: null, code: null, label: 'Formula 1', is_custom: true }],
-    availability: null,
   },
   is_active: true,
   email_verified: true,

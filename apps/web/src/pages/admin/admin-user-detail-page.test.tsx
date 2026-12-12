@@ -77,7 +77,6 @@ const matchingDetail: AdminMatchingParticipantDetail = {
         is_custom: false,
       },
     ],
-    availability: null,
   },
   is_active: true,
   email_verified: true,

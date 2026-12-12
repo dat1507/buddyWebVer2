@@ -14,10 +14,6 @@ const completeOwnProfile = Object.freeze<OwnProfile>({
   home_university: null,
   arrival_date: null,
   departure_date: null,
-  availability: {
-    timezone: 'Asia/Ho_Chi_Minh',
-    slots: [{ weekday: 1, start_minute: 540, end_minute: 600 }],
-  },
   preferences: { preferred_activity_ids: ['cccccccc-cccc-4ccc-8ccc-cccccccccccc'] },
   matching_opt_in: true,
   avatar: {

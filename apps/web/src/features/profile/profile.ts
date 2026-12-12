@@ -6,17 +6,6 @@ import { ApiError } from '@/lib/api'
 
 const studentTypeSchema = z.enum(['VIETNAMESE', 'INTERNATIONAL'])
 
-const weeklyAvailabilitySlotSchema = z.object({
-  weekday: z.number().int().min(1).max(7),
-  start_minute: z.number().int().min(0).max(1439),
-  end_minute: z.number().int().min(0).max(1440),
-})
-
-const weeklyAvailabilitySchema = z.object({
-  timezone: z.string().min(1).max(64),
-  slots: z.array(weeklyAvailabilitySlotSchema).max(100),
-})
-
 const profilePreferencesSchema = z.object({
   preferred_activity_ids: z.array(z.string().uuid()).max(20),
 })
@@ -34,7 +23,6 @@ const ownProfileSchema = z.object({
   home_university: z.string().nullable().default(null),
   arrival_date: z.string().nullable().default(null),
   departure_date: z.string().nullable().default(null),
-  availability: weeklyAvailabilitySchema.nullable().default(null),
   preferences: profilePreferencesSchema.nullable().default(null),
   matching_opt_in: z.boolean().default(false),
   avatar: profilePhotoSchema.nullable().default(null),
@@ -46,8 +34,6 @@ const ownProfileSchema = z.object({
 type OwnProfile = Readonly<z.infer<typeof ownProfileSchema>>
 type ProfilePreferences = Readonly<z.infer<typeof profilePreferencesSchema>>
 type StudentType = z.infer<typeof studentTypeSchema>
-type WeeklyAvailability = Readonly<z.infer<typeof weeklyAvailabilitySchema>>
-type WeeklyAvailabilitySlot = Readonly<z.infer<typeof weeklyAvailabilitySlotSchema>>
 
 interface OwnProfileUpdate {
   version: number
@@ -63,7 +49,6 @@ interface OwnProfileUpdate {
 
 interface OnboardingPreferencesUpdate {
   version: number
-  availability: WeeklyAvailability | null
   matching_opt_in: boolean
 }
 
@@ -84,6 +69,4 @@ export type {
   OwnProfileUpdate,
   ProfilePreferences,
   StudentType,
-  WeeklyAvailability,
-  WeeklyAvailabilitySlot,
 }

@@ -47,11 +47,6 @@ const profile = {
   password_hash: 'must-never-render',
   raw_credentials: 'must-never-render',
   matching_opt_in: true,
-  availability: {
-    timezone: 'Asia/Ho_Chi_Minh',
-    slots: [{ weekday: 1, start_minute: 540, end_minute: 600 }],
-    private_note: 'must-never-render',
-  },
   preferences: { preferred_activity_ids: [activityId], private_note: 'must-never-render' },
 }
 

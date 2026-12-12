@@ -4,7 +4,6 @@ import {
   compatibilityExplanationSchema,
   languageSchema,
   preferenceSchema,
-  weeklyAvailabilitySchema,
 } from '@/features/matching/recommendation'
 import { ApiError } from '@/lib/api'
 import type { InvitationApiErrorReason } from '@/lib/api'
@@ -12,14 +11,6 @@ import type { InvitationApiErrorReason } from '@/lib/api'
 const INVITATION_PAGE_SIZE = 20
 const MAX_INVITATION_MESSAGE_WORDS = 500
 const MAX_INVITATION_MESSAGE_CODE_POINTS = 10_000
-
-const isoDateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => {
-    const parsed = new Date(`${value}T00:00:00.000Z`)
-    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value)
-  })
 
 const awareDateTimeSchema = z.string().refine((value) => {
   if (!/(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return false
@@ -44,7 +35,6 @@ const invitationProfileSchema = z
     interests: z.array(preferenceSchema).max(20),
     languages: z.array(languageSchema).max(10),
     activities: z.array(preferenceSchema).max(20),
-    availability: weeklyAvailabilitySchema.nullable(),
   })
   .strict()
 
@@ -80,7 +70,6 @@ const invitationPagination = {
   page_size: z.number().int().min(1).max(50),
   total: z.number().int().min(0),
   total_pages: z.number().int().min(0),
-  reference_week_start: isoDateSchema,
 }
 
 function validPagination({

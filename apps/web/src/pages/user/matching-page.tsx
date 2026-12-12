@@ -38,12 +38,6 @@ function catalogLocale(language: string | undefined): CatalogLocale {
   return language?.split('-')[0] === 'de' ? 'de' : 'en'
 }
 
-function formatReferenceWeek(value: string, locale: CatalogLocale): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-    new Date(`${value}T00:00:00.000Z`),
-  )
-}
-
 function RecommendationCard({
   recommendation,
   invitationState,
@@ -286,11 +280,6 @@ function MatchingPage() {
                 {t('recommendedBuddies.resultSummary', {
                   count: recommendations.data.items.length,
                   total: recommendations.data.total,
-                })}
-              </Typography>
-              <Typography variant="muted" className="text-xs">
-                {t('recommendedBuddies.referenceWeek', {
-                  date: formatReferenceWeek(recommendations.data.reference_week_start, locale),
                 })}
               </Typography>
             </div>

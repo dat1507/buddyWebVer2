@@ -54,7 +54,7 @@ const userRoutes: readonly UserRoute[] = [
   },
   {
     path: 'onboarding/preferences',
-    title: 'Profile availability and preferences',
+    title: 'Profile preferences',
     readiness: 'incomplete',
     kind: 'page',
     Component: OnboardingPreferencesPage,

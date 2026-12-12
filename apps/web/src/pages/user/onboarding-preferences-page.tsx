@@ -1,12 +1,5 @@
-import { useId, useRef, useState, type FormEvent } from 'react'
-import {
-  CalendarClock,
-  CalendarHeart,
-  CheckCircle2,
-  LoaderCircle,
-  Plus,
-  Trash2,
-} from 'lucide-react'
+import { useState, type FormEvent } from 'react'
+import { CalendarHeart, CheckCircle2, LoaderCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 
@@ -23,11 +16,7 @@ import type { ProfileMissingField } from '@/features/profile/profile-completion'
 import type { PreferenceTagMessages } from '@/features/profile/preference-tag-input'
 import { PreferenceTagInput } from '@/features/profile/preference-tag-input'
 import type { ProfileFormMode, ReloadOwnProfile } from '@/features/profile/profile-form'
-import type {
-  OnboardingPreferencesUpdate,
-  OwnProfile,
-  WeeklyAvailabilitySlot,
-} from '@/features/profile/profile'
+import type { OnboardingPreferencesUpdate, OwnProfile } from '@/features/profile/profile'
 import { useActivityCatalog } from '@/features/profile/queries/use-profile-catalogs'
 import {
   useOwnProfile,
@@ -39,37 +28,8 @@ import {
 import { ApiError } from '@/lib/api'
 import { cn } from '@/lib/utils'
 
-const MAX_SLOTS = 100
-const HALF_HOUR_MINUTES = Array.from({ length: 49 }, (_, index) => index * 30)
-
-const inputClassName = 'profile-input'
-
-interface AvailabilitySlotDraft extends WeeklyAvailabilitySlot {
-  id: number
-}
-
 function catalogLocale(language: string | undefined): CatalogLocale {
   return language?.split('-')[0] === 'de' ? 'de' : 'en'
-}
-
-function detectedTimezone(): string {
-  try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
-  } catch {
-    return 'UTC'
-  }
-}
-
-function minuteLabel(minutes: number): string {
-  if (minutes === 1440) return '24:00'
-  const hours = Math.floor(minutes / 60)
-  const remainder = minutes % 60
-  return `${String(hours).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
-}
-
-function timeOptions(current: number, allowDayEnd: boolean): number[] {
-  const base = allowDayEnd ? HALF_HOUR_MINUTES : HALF_HOUR_MINUTES.slice(0, -1)
-  return base.includes(current) ? base : [...base, current].sort((left, right) => left - right)
 }
 
 function missingStep(
@@ -102,14 +62,6 @@ function OnboardingPreferencesEditor({
   const completion = useProfileCompletion()
   const updateProfile = useUpdateOwnProfile()
   const updatePreferences = useUpdateProfilePreferences()
-  const timezoneId = useId()
-  const initialSlots = profile.availability?.slots ?? []
-  const nextSlotId = useRef(initialSlots.length + 1)
-  const [availabilityEnabled, setAvailabilityEnabled] = useState(profile.availability !== null)
-  const [timezone, setTimezone] = useState(profile.availability?.timezone ?? detectedTimezone())
-  const [slots, setSlots] = useState<AvailabilitySlotDraft[]>(() =>
-    initialSlots.map((slot, index) => ({ ...slot, id: index + 1 })),
-  )
   const [selectedActivityIds, setSelectedActivityIds] = useState<string[]>(() => [
     ...preferences.activity_ids,
   ])
@@ -152,25 +104,6 @@ function OnboardingPreferencesEditor({
     characterCount: (count, maximum) => t('preferenceTags.characterCount', { count, maximum }),
   }
 
-  const addSlot = () => {
-    clearFeedback()
-    setSlots((current) => [
-      ...current,
-      { id: nextSlotId.current++, weekday: 1, start_minute: 540, end_minute: 600 },
-    ])
-  }
-
-  const updateSlot = (
-    id: number,
-    field: 'weekday' | 'start_minute' | 'end_minute',
-    value: number,
-  ) => {
-    clearFeedback()
-    setSlots((current) =>
-      current.map((slot) => (slot.id === id ? { ...slot, [field]: value } : slot)),
-    )
-  }
-
   const verifyCompletion = async () => {
     setCheckingCompletion(true)
     setCompletionError(false)
@@ -194,19 +127,6 @@ function OnboardingPreferencesEditor({
     if (isPending || !activities.data) return
     clearFeedback()
 
-    const normalizedTimezone = timezone.trim()
-    if (availabilityEnabled && (!normalizedTimezone || normalizedTimezone.length > 64)) {
-      setFormError(t('onboarding.preferences.validation.timezone'))
-      return
-    }
-    if (availabilityEnabled && slots.length === 0) {
-      setFormError(t('onboarding.preferences.validation.slotRequired'))
-      return
-    }
-    if (availabilityEnabled && slots.some((slot) => slot.start_minute === slot.end_minute)) {
-      setFormError(t('onboarding.preferences.validation.slotLength'))
-      return
-    }
     if (unavailableActivityIds.length > 0) {
       setFormError(t('onboarding.preferences.validation.unavailableActivities'))
       return
@@ -214,16 +134,6 @@ function OnboardingPreferencesEditor({
 
     const update: OnboardingPreferencesUpdate = {
       version: preferences.version,
-      availability: availabilityEnabled
-        ? {
-            timezone: normalizedTimezone,
-            slots: slots.map(({ weekday, start_minute, end_minute }) => ({
-              weekday,
-              start_minute,
-              end_minute,
-            })),
-          }
-        : null,
       matching_opt_in: matchingOptIn,
     }
 
@@ -278,11 +188,6 @@ function OnboardingPreferencesEditor({
     setReloading(false)
     if (!refreshedProfile || !refreshedPreferences) return
 
-    const refreshedSlots = refreshedProfile.availability?.slots ?? []
-    setAvailabilityEnabled(refreshedProfile.availability !== null)
-    setTimezone(refreshedProfile.availability?.timezone ?? detectedTimezone())
-    setSlots(refreshedSlots.map((slot, index) => ({ ...slot, id: index + 1 })))
-    nextSlotId.current = refreshedSlots.length + 1
     setSelectedActivityIds([...refreshedPreferences.activity_ids])
     setCustomActivities(
       refreshedPreferences.custom_activities.map((selection) => ({ ...selection })),
@@ -314,165 +219,6 @@ function OnboardingPreferencesEditor({
       />
 
       <form className="space-y-6" aria-busy={isPending} onSubmit={handleSubmit}>
-        <Card className="profile-panel">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <CalendarClock className="size-5 text-vgu-orange" aria-hidden="true" />
-              {t('onboarding.preferences.availabilityTitle')}
-            </CardTitle>
-            <CardDescription>{t('onboarding.preferences.availabilityDescription')}</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-5">
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4">
-              <input
-                type="checkbox"
-                checked={availabilityEnabled}
-                disabled={isPending}
-                className="mt-1 size-4 shrink-0 accent-vgu-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vgu-orange"
-                onChange={(event) => {
-                  clearFeedback()
-                  setAvailabilityEnabled(event.target.checked)
-                }}
-              />
-              <span>
-                <span className="block text-sm font-semibold">
-                  {t('onboarding.preferences.addAvailability')}
-                </span>
-                <span className="mt-1 block text-sm text-muted-foreground">
-                  {t('onboarding.preferences.skipAvailability')}
-                </span>
-              </span>
-            </label>
-
-            {availabilityEnabled ? (
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <label htmlFor={timezoneId} className="text-sm font-medium">
-                    {t('onboarding.preferences.timezoneLabel')}
-                  </label>
-                  <input
-                    id={timezoneId}
-                    value={timezone}
-                    disabled={isPending}
-                    className={inputClassName}
-                    aria-describedby={`${timezoneId}-help`}
-                    onChange={(event) => {
-                      clearFeedback()
-                      setTimezone(event.target.value)
-                    }}
-                  />
-                  <p id={`${timezoneId}-help`} className="text-xs text-muted-foreground">
-                    {t('onboarding.preferences.timezoneHelp')}
-                  </p>
-                </div>
-
-                <div className="space-y-3">
-                  {slots.map((slot, index) => (
-                    <div
-                      key={slot.id}
-                      className="grid gap-4 rounded-2xl bg-muted/50 p-4 sm:grid-cols-2 sm:items-end xl:grid-cols-[1fr_1fr_1fr_auto]"
-                    >
-                      <div className="min-w-0 space-y-2">
-                        <label
-                          htmlFor={`availability-day-${slot.id}`}
-                          className="text-sm font-medium"
-                        >
-                          {t('onboarding.preferences.dayLabel', { number: index + 1 })}
-                        </label>
-                        <select
-                          id={`availability-day-${slot.id}`}
-                          value={slot.weekday}
-                          disabled={isPending}
-                          className={inputClassName}
-                          onChange={(event) =>
-                            updateSlot(slot.id, 'weekday', Number(event.target.value))
-                          }
-                        >
-                          {Array.from({ length: 7 }, (_, dayIndex) => dayIndex + 1).map(
-                            (weekday) => (
-                              <option key={weekday} value={weekday}>
-                                {t(`onboarding.preferences.weekdays.${weekday}`)}
-                              </option>
-                            ),
-                          )}
-                        </select>
-                      </div>
-                      <div className="min-w-0 space-y-2">
-                        <label
-                          htmlFor={`availability-start-${slot.id}`}
-                          className="text-sm font-medium"
-                        >
-                          {t('onboarding.preferences.startLabel')}
-                        </label>
-                        <select
-                          id={`availability-start-${slot.id}`}
-                          value={slot.start_minute}
-                          disabled={isPending}
-                          className={inputClassName}
-                          onChange={(event) =>
-                            updateSlot(slot.id, 'start_minute', Number(event.target.value))
-                          }
-                        >
-                          {timeOptions(slot.start_minute, false).map((minutes) => (
-                            <option key={minutes} value={minutes}>
-                              {minuteLabel(minutes)}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <div className="min-w-0 space-y-2">
-                        <label
-                          htmlFor={`availability-end-${slot.id}`}
-                          className="text-sm font-medium"
-                        >
-                          {t('onboarding.preferences.endLabel')}
-                        </label>
-                        <select
-                          id={`availability-end-${slot.id}`}
-                          value={slot.end_minute}
-                          disabled={isPending}
-                          className={inputClassName}
-                          onChange={(event) =>
-                            updateSlot(slot.id, 'end_minute', Number(event.target.value))
-                          }
-                        >
-                          {timeOptions(slot.end_minute, true).map((minutes) => (
-                            <option key={minutes} value={minutes}>
-                              {minuteLabel(minutes)}
-                            </option>
-                          ))}
-                        </select>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={isPending}
-                        aria-label={t('onboarding.preferences.removeSlot', { number: index + 1 })}
-                        onClick={() => {
-                          clearFeedback()
-                          setSlots((current) => current.filter(({ id }) => id !== slot.id))
-                        }}
-                      >
-                        <Trash2 aria-hidden="true" />
-                      </Button>
-                    </div>
-                  ))}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={isPending || slots.length >= MAX_SLOTS}
-                    onClick={addSlot}
-                  >
-                    <Plus aria-hidden="true" />
-                    {t('onboarding.preferences.addSlot')}
-                  </Button>
-                </div>
-              </div>
-            ) : null}
-          </CardContent>
-        </Card>
-
         <Card className="profile-panel">
           <CardHeader>
             <CardTitle className="text-xl">{t('onboarding.preferences.activitiesTitle')}</CardTitle>
@@ -732,7 +478,11 @@ function OnboardingPreferencesEditor({
               </p>
             ) : null}
           </div>
-          <Button type="submit" disabled={isPending || !activities.data} className="sm:min-w-48">
+          <Button
+            type="submit"
+            disabled={isPending || !activities.data}
+            className="h-auto min-h-12 min-w-0 whitespace-normal sm:min-w-48"
+          >
             {updateProfile.isPending || updatePreferences.isPending
               ? t('onboarding.preferences.saving')
               : checkingCompletion

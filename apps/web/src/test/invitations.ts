@@ -16,7 +16,6 @@ const sender: InvitationProfile = {
   interests: recommendationProfile.interests,
   languages: recommendationProfile.languages,
   activities: recommendationProfile.activities,
-  availability: recommendationProfile.availability,
 }
 
 const recipient: InvitationProfile = {
@@ -46,7 +45,6 @@ const incomingInvitationList: IncomingInvitationList = {
   page_size: 20,
   total: 1,
   total_pages: 1,
-  reference_week_start: '2026-09-21',
 }
 
 const sentInvitationList: SentInvitationList = {
@@ -79,7 +77,6 @@ const sentInvitationList: SentInvitationList = {
   page_size: 20,
   total: 2,
   total_pages: 1,
-  reference_week_start: '2026-09-21',
 }
 
 export { incomingInvitationList, sender as recommendationInvitationProfile, sentInvitationList }

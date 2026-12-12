@@ -1,9 +1,10 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest'
 
 import App from '@/App'
+import { OnboardingPreferencesForm } from '@/pages/user/onboarding-preferences-page'
 import { sessionClient } from '@/features/auth/session-client'
 import type {
   ProfilePreferenceSnapshot,
@@ -39,7 +40,6 @@ const profile: OwnProfile = {
   home_university: null,
   arrival_date: null,
   departure_date: null,
-  availability: null,
   preferences: null,
   matching_opt_in: false,
   avatar: null,
@@ -129,7 +129,7 @@ function renderPage() {
   )
 }
 
-describe('FE-027 and PREF-004 availability and activity editor', () => {
+describe('Activity and matching preference editor', () => {
   let authenticatedJson: MockInstance<typeof sessionClient.authenticatedJson>
   let persistedProfile: OwnProfile
   let persistedPreferences: ProfilePreferenceSnapshot
@@ -189,7 +189,10 @@ describe('FE-027 and PREF-004 availability and activity editor', () => {
       await screen.findByRole('heading', { level: 1, name: 'Make time for friendship' }),
     ).toBeVisible()
     expect(await screen.findByRole('checkbox', { name: 'Board Games' })).not.toBeChecked()
-    expect(screen.getByRole('checkbox', { name: /Share my weekly free time/ })).not.toBeChecked()
+    expect(
+      screen.queryByRole('checkbox', { name: /Share my weekly free time/ }),
+    ).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/timezone/i)).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Save and finish onboarding' }))
 
     expect(await screen.findByText('Your profile still needs a few details')).toBeVisible()
@@ -203,7 +206,7 @@ describe('FE-027 and PREF-004 availability and activity editor', () => {
     )
     expect(authenticatedJson).toHaveBeenCalledWith('/profile', {
       method: 'PUT',
-      body: { version: 5, availability: null, matching_opt_in: false },
+      body: { version: 5, matching_opt_in: false },
     })
     expect(
       authenticatedJson.mock.calls.filter(
@@ -216,15 +219,7 @@ describe('FE-027 and PREF-004 availability and activity editor', () => {
     installApi(complete)
     renderPage()
 
-    fireEvent.click(await screen.findByRole('checkbox', { name: /Share my weekly free time/ }))
-    fireEvent.change(screen.getByLabelText('Your timezone (IANA)'), {
-      target: { value: 'Europe/Berlin' },
-    })
-    fireEvent.click(screen.getByRole('button', { name: 'Add time slot' }))
-    fireEvent.change(screen.getByLabelText('Day for time slot 1'), { target: { value: '5' } })
-    fireEvent.change(screen.getByLabelText('Start time'), { target: { value: '1320' } })
-    fireEvent.change(screen.getByLabelText('End time'), { target: { value: '60' } })
-    fireEvent.click(screen.getByRole('checkbox', { name: 'Sports' }))
+    fireEvent.click(await screen.findByRole('checkbox', { name: 'Sports' }))
     fireEvent.change(screen.getByLabelText('Add a custom activity'), {
       target: { value: 'Night kayaking' },
     })
@@ -251,10 +246,6 @@ describe('FE-027 and PREF-004 availability and activity editor', () => {
       method: 'PUT',
       body: {
         version: 6,
-        availability: {
-          timezone: 'Europe/Berlin',
-          slots: [{ weekday: 5, start_minute: 1320, end_minute: 60 }],
-        },
         matching_opt_in: true,
       },
     })
@@ -269,7 +260,7 @@ describe('FE-027 and PREF-004 availability and activity editor', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'Add custom activity' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save and finish onboarding' }))
-    expect(await screen.findByText('Availability and preferences saved.')).toBeVisible()
+    expect(await screen.findByText('Preferences saved.')).toBeVisible()
 
     firstRender.unmount()
     queryClient.clear()
@@ -280,7 +271,7 @@ describe('FE-027 and PREF-004 availability and activity editor', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Board Games' }))
     fireEvent.click(screen.getByRole('button', { name: 'Remove custom value Night kayaking' }))
     fireEvent.click(screen.getByRole('button', { name: 'Save and finish onboarding' }))
-    expect(await screen.findByText('Availability and preferences saved.')).toBeVisible()
+    expect(await screen.findByText('Preferences saved.')).toBeVisible()
 
     secondRender.unmount()
     queryClient.clear()
@@ -310,25 +301,17 @@ describe('FE-027 and PREF-004 availability and activity editor', () => {
     expect(screen.getAllByText('Night kayaking')).toHaveLength(1)
   })
 
-  it('blocks an invalid slot locally and preserves the entered schedule', async () => {
+  it('saves opt-in without scheduling controls in either language', async () => {
     installApi()
     renderPage()
-
-    fireEvent.click(await screen.findByRole('checkbox', { name: /Share my weekly free time/ }))
-    fireEvent.click(screen.getByRole('button', { name: 'Add time slot' }))
-    fireEvent.change(screen.getByLabelText('End time'), { target: { value: '540' } })
+    fireEvent.click(await screen.findByRole('radio', { name: /Join buddy matching/ }))
+    expect(screen.queryByRole('button', { name: 'Add time slot' })).not.toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Save and finish onboarding' }))
-
-    expect(await screen.findByRole('alert')).toHaveTextContent(
-      'A time slot cannot start and end at the same time.',
-    )
-    expect(screen.getByLabelText('Start time')).toHaveValue('540')
-    expect(screen.getByLabelText('End time')).toHaveValue('540')
-    expect(
-      authenticatedJson.mock.calls.filter(
-        ([path, options]) => path === '/profile' && options?.method === 'PUT',
-      ),
-    ).toHaveLength(0)
+    expect(await screen.findByText('Preferences saved.')).toBeVisible()
+    expect(authenticatedJson).toHaveBeenCalledWith('/profile', {
+      method: 'PUT',
+      body: { version: 5, matching_opt_in: true },
+    })
   })
 
   it('preserves the Activity draft and sanitizes a backend validation failure', async () => {
@@ -349,10 +332,52 @@ describe('FE-027 and PREF-004 availability and activity editor', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Save and finish onboarding' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'The server did not accept some availability or preference details.',
+      'The server did not accept some preference details.',
     )
     expect(screen.getByRole('checkbox', { name: 'Sports' })).toBeChecked()
     expect(document.body).not.toHaveTextContent('normalized_key')
+  })
+
+  it('reloads Activities and opt-in after an edit conflict and retries with the refreshed version', async () => {
+    installApi()
+    const normalApi = authenticatedJson.getMockImplementation()!
+    let conflict = true
+    authenticatedJson.mockImplementation(async (path, options) => {
+      if (path === '/profile' && options?.method === 'PUT' && conflict) {
+        throw new ApiError(409, 'conflict')
+      }
+      return normalApi(path, options)
+    })
+    const reload = vi.fn(async () => persistedProfile)
+    render(
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter>
+          <OnboardingPreferencesForm profile={profile} mode="edit" onReload={reload} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    )
+    fireEvent.click(await screen.findByRole('radio', { name: /Join buddy matching/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Save preferences' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The profile changed since this page was loaded.',
+    )
+    expect(screen.getByRole('radio', { name: /Join buddy matching/ })).toBeChecked()
+    persistedProfile = { ...profile, version: 12, matching_opt_in: false }
+    persistedPreferences = { ...basePreferences, version: 12, activity_ids: [sportsId] }
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Reload saved profile' }))
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(await screen.findByRole('checkbox', { name: 'Sports' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: /Do not join matching yet/ })).toBeChecked()
+    expect(reload).toHaveBeenCalledTimes(1)
+    conflict = false
+    fireEvent.click(screen.getByRole('button', { name: 'Save preferences' }))
+    expect(await screen.findByText('Preferences saved.')).toBeVisible()
+    expect(authenticatedJson).toHaveBeenCalledWith('/profile', {
+      method: 'PUT',
+      body: { version: 12, matching_opt_in: false },
+    })
   })
 
   it('localizes the final step, Activity catalog and custom controls in German', async () => {
@@ -364,6 +389,8 @@ describe('FE-027 and PREF-004 availability and activity editor', () => {
       await screen.findByRole('heading', { level: 1, name: 'Zeit für neue Freundschaften' }),
     ).toBeVisible()
     expect(await screen.findByRole('checkbox', { name: 'Brettspiele' })).toBeVisible()
+    expect(screen.queryByText(/Meine wöchentlichen freien Zeiten teilen/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Zeitzone/)).not.toBeInTheDocument()
     expect(screen.getByLabelText('Benutzerdefinierte Aktivität hinzufügen')).toBeVisible()
     expect(screen.getByRole('radio', { name: /Am Buddy-Matching teilnehmen/ })).toBeVisible()
     expect(

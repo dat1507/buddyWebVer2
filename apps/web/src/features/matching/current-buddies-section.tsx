@@ -27,12 +27,6 @@ import { RecommendationAvatar } from '@/features/matching/recommendation-avatar'
 import type { CatalogLocale } from '@/features/profile/profile-catalog'
 import { ApiError } from '@/lib/api'
 
-function formatReferenceWeek(value: string, locale: CatalogLocale): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
-    new Date(`${value}T00:00:00.000Z`),
-  )
-}
-
 function CurrentBuddyCard({
   currentBuddy,
   focused,
@@ -97,11 +91,6 @@ function CurrentBuddyCard({
             max={100}
             value={currentBuddy.score}
           />
-          <Typography variant="muted" className="text-xs">
-            {t('currentBuddies.referenceWeek', {
-              date: formatReferenceWeek(currentBuddy.reference_week_start, locale),
-            })}
-          </Typography>
         </div>
       </CardHeader>
       <CardContent className="grid min-w-0 gap-6 lg:grid-cols-2">

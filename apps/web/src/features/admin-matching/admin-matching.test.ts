@@ -40,7 +40,6 @@ const profile = {
   interests: [],
   languages: [],
   activities: [],
-  availability: null,
 }
 
 describe('ADMIN-V2-002 matching monitoring client contracts', () => {

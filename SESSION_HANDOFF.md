@@ -1,3 +1,29 @@
+## 2026-12-11 - Task03 final automated evidence
+
+TASK_ID: AVAILABILITY-REMOVAL-003. IN PROGRESS - LOCAL IMPLEMENTED / ACCEPTANCE OPEN.
+136 focused frontend tests, format/TypeScript/affected ESLint/build PASS on cached dependencies.
+Exact lockfile install blocked ENOTCACHED; full runner interrupted without summary. Initial browser
+matrix12/16PASS; DE390/320 overflow fixes await final readback/visual acceptance. No final UI PASS.
+Continue only remaining Task03 gates in `.local/availability-implementation`, existing feature branch.
+Original root runtime preserved. No Task04/backend/database/Production/push/merge/deploy.
+[Result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_03_RESULT.md).
+
+## 2026-12-11 - Task03 acceptance continuation
+
+TASK_ID: AVAILABILITY-REMOVAL-003. IN PROGRESS - LOCAL IMPLEMENTED / GATES OPEN.
+Feature repository `.local/availability-implementation`, branch feature/remove-availability-restructure-matching,
+Task02 baseline3e86153. Frontend schedule UI/types/payload/week labels removed; exact four weights.
+Initial static/build PASS on mismatched cached dependencies; offline exact install ENOTCACHED.
+Browser matrix12/16 PASS found DE390/320 overflow; wrapping fixes need final readback.
+Resume Task03 acceptance only. No Task04/backend/database/release actions.
+[Result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_03_RESULT.md).
+
+## 2026-12-11 - Task03 assigned
+
+TASK_ID: AVAILABILITY-REMOVAL-003. IN PROGRESS. Owner selected frontend cleanup.
+Feature repo `.local/availability-implementation`, branch feature/remove-availability-restructure-matching,
+Task02 baseline3e86153. No backend/database/release or Task04 execution.
+
 ## 2026-12-11 — Task02 locally complete; stop before Task03
 
 TASK_ID: NONE. AVAILABILITY-REMOVAL-002 DONE — LOCAL MATCHING VERIFIED.

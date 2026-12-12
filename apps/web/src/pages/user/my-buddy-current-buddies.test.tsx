@@ -87,10 +87,12 @@ describe('BUDDY-003 Current Buddies in My Buddy', () => {
     expect(within(card).getByText('Formula 1')).toBeVisible()
     expect(within(card).getByText('English · Fluent')).toBeVisible()
     expect(within(card).getByText('Coffee chat')).toBeVisible()
-    expect(within(card).getByText('Monday, 09:00–11:00')).toBeVisible()
+    expect(within(card).queryByText('Monday, 09:00–11:00')).not.toBeInTheDocument()
     expect(within(card).getByText('75% match · 30 / 40 points')).toBeVisible()
-    expect(within(card).getByText('Saved availability comparison week: Sep 21, 2026')).toBeVisible()
-    expect(within(card).getAllByRole('progressbar')).toHaveLength(6)
+    expect(
+      within(card).queryByText('Saved availability comparison week: Sep 21, 2026'),
+    ).not.toBeInTheDocument()
+    expect(within(card).getAllByRole('progressbar')).toHaveLength(5)
     expect(within(card).getByRole('link', { name: 'Start chatting with Linh' })).toHaveAttribute(
       'href',
       `/user/buddy?conversation=${currentBuddyList.items[0].conversation_id}`,

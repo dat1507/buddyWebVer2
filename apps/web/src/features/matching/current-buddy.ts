@@ -6,14 +6,6 @@ import { compatibilityExplanationSchema } from '@/features/matching/recommendati
 
 const CURRENT_BUDDIES_PAGE_SIZE = 20
 
-const isoDateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine((value) => {
-    const parsed = new Date(`${value}T00:00:00.000Z`)
-    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(value)
-  })
-
 const currentBuddySchema = z
   .object({
     match_id: z.string().uuid(),
@@ -21,7 +13,6 @@ const currentBuddySchema = z
     buddy: invitationProfileSchema,
     score: z.number().int().min(0).max(100),
     explanation: compatibilityExplanationSchema,
-    reference_week_start: isoDateSchema,
   })
   .strict()
 
