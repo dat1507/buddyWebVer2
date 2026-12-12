@@ -1,3 +1,12 @@
+## 2026-12-11 - Exact lockfile environment acceptance
+
+PASS:81 Python pins/clean stock3.12.10 venv,pip check;fresh npm ci/required lock parity;1978 backend
+(138.04s),1001 frontend/102 files (642.94s),9 guarded PostgreSQL integrations (104.52s);Ruff,mypy354,
+API package,frontend static/build,Alembic graph and Compose. Both runtime audits0 findings;Python
+JSON input coverage exactly all37 runtime pins,none skipped. No source/test/lock/version workaround.
+Old cache preserved;root runtime/user work unchanged;DB stopped. Hosted push/CI approval pending;
+no main/Production/release action. [Evidence](../operations/availability-removal-exact-validation-2026-12-11.md).
+
 ## 2026-12-11 - Task07 local documentation verification
 
 PASS: 113 matching tracked paths classified;138 new-document local links per checkout and

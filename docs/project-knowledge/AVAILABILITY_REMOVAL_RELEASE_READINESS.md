@@ -13,7 +13,7 @@ No release action or Production mutation is authorized by a readiness request.
 | Task03 frontend | DONE - LOCAL FRONTEND VERIFIED;136 focused and1001 full frontend tests/static/build pass on cached dependencies; owner16/16matrixPASS |
 | Task04 backend/API | DONE - LOCAL BACKEND/API VERIFIED;547 focused tests, guide9, mypy350 and Ruff PASS |
 | Task05 schema and data | DONE - LOCAL MIGRATION/RECOVERY VERIFIED;85 focused tests, PostgreSQL integration1 PASS, two isolated upgrades/recoveries and actual Semester lifecycle; hosted/real-data gates open |
-| Task06 regression | IN PROGRESS;1978 backend,1001 frontend and8 migrated PostgreSQL PASS;static/build PASS;four Python/11 frontend version mismatches and audit/hosted gates open |
+| Task06 regression | Exact local validation PASS:81 Python pins/installed npm packages match locks;1978 backend,1001 frontend,9 PostgreSQL PASS;runtime audits0 findings;hosted CI still OPEN |
 | Task07 reconciliation | Local documentation implemented and reconciled; final acceptance BLOCKED by Task06/exact-environment and release gates |
 | Release preflight | Exact candidate hosted CI, refreshed read-only environment evidence, verified protected backup/recovery owner, compatible rollout and rollback plan |
 | Production release | Separate explicit authorization after a concrete reviewed candidate; coordinated migration/backend/frontend and bounded smoke |
@@ -31,7 +31,7 @@ requires the approved maintenance/backup/migration/rollback sequence and owner a
 A calendar ETA cannot be verified before the outstanding database/recovery and environment gates
 are resolved. Do not substitute a build-only result or a local mock for these requirements.
 
-## Current execution blockers
+## Earlier execution blockers (superseded locally by exact validation)
 
 The local frontend dependency cache does not reproduce the committed lockfile. Offline npm ci
 failed ENOTCACHED; the online retry exited with npm's exit-handler error. No manifest/lockfile
@@ -84,3 +84,16 @@ head0027 alone does not prove old-code readability when already-converted rows e
 No release GO. Exact dependencies/advisory audits, hosted acceptance and protected real backup/
 recovery ownership remain OPEN. Request release approval only for a concrete validated candidate
 and coordinated plan after those gates pass. Do not infer a calendar publish date from local tests.
+
+## Exact-environment continuation - 2026-12-11
+
+[New exact validation](../operations/availability-removal-exact-validation-2026-12-11.md) supersedes
+prior cached-version/DNS/advisory blockers locally. All81 Python pins match;fresh npm ci has no
+required mismatch. Backend1978,frontend1001/102 files and real PostgreSQL9 PASS. Both runtime
+audits report0 findings,with Python JSON coverage equal to all37 runtime pins. Static/package/
+graph/Compose checks pass. These are exact local results,not a hosted CI/staging or real-data GO.
+
+Branch-only push/hosted CI permission was requested separately and is pending. No remote ref,
+main,Production,data,DNS/provider/account or deployment change has occurred. Final Task07/release
+review still needs hosted checks and protected real backup/recovery-runtime acceptance. Do not
+publish the new reader onto unconverted Production snapshots. Earlier entries retain dated scope.

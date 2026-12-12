@@ -15,8 +15,14 @@ including explicit null, receives sanitized422 without applying other fields. Ac
 matching opt-in remain supported with optimistic version checks and existing CSRF/owner access.
 Recommendations, invitations and current Buddies use exactly four contributions: Interests40,
 Activities35, Study Program20 and Language5, without comparison-week metadata. The ORM no longer
-maps the schedule column. The physical column/check and stored five-signal snapshots still require
-Task05 migration and recovery verification. Do not deploy this intermediate candidate to old data.
+maps the schedule column. Forward revision `0028_remove_availability` converts retained stored snapshots and removes
+only the obsolete physical column/check. Local migration, full/targeted recovery and Semester
+compatibility have been verified. This does not mean Production was migrated: do not deploy the
+four-signal reader onto unconverted data. Downgrade recreates empty schema only; protected original
+values and a coordinated rollout/recovery plan remain mandatory.
+See the [current contract](../../docs/project-knowledge/AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md)
+and [exact local validation](../../docs/operations/availability-removal-exact-validation-2026-12-11.md).
+Hosted/release gates remain open; no Production release is authorized by these local checks.
 
 ## Local setup
 

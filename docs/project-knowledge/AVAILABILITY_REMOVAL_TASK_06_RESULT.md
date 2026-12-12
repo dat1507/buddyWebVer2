@@ -1,3 +1,12 @@
+## 2026-12-11 - Exact local environment verified; hosted gate open
+
+Newer [exact validation](../operations/availability-removal-exact-validation-2026-12-11.md)
+resolves the earlier local DNS/install/mismatch/advisory blockers:81 Python pins and installed
+frontend packages match locks;1978 backend,1001 frontend/102 files and9 PostgreSQL PASS;both runtime
+audits return0 findings. Ruff,mypy354,build,graph and Compose PASS. Original root work preserved.
+Task06 remains IN PROGRESS for hosted/final release gates;branch-only CI push approval is pending.
+No main/Production/real-data change. Older results below retain their original environment scope.
+
 # Availability removal - Task06 regression result
 
 Date:2026-12-11 (Asia/Saigon). Status:IN PROGRESS - LOCAL REGRESSION / EXACT-ENVIRONMENT GATES OPEN.

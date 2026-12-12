@@ -1,7 +1,7 @@
 **2026-12-11 local candidate update:** [four-signal contract](../AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md) supersedes older
 profile/schedule/scoring descriptions for the local removal candidate. Code head0028 and local regression are
-verified;Task06 exact-environment gates and final Task07 acceptance remain open. This does not
-claim a Production rollout. Older audit/deployment statements below retain their dated scope.
+verified;exact-lock local checks now pass. Hosted/final release gates remain open;this does not
+claim Production acceptance. Older audit/deployment statements below retain their dated scope.
 
 The baseline0022 discussion below is historical;the local candidate0028 converts stored Match
 snapshots and removes the physical profile schedule column/check. [Contract and recovery](../AVAILABILITY_REMOVAL_CURRENT_CONTRACT.md#database-transition-and-recovery) explain the boundary;no Production head is inferred.

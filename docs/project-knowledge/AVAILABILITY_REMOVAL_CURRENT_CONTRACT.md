@@ -72,9 +72,8 @@ Sources:[profile schema](../../apps/api/app/schemas/profile.py),
 [client explanation](../../apps/web/src/features/matching/recommendation.ts),
 [profile client](../../apps/web/src/features/profile/profile.ts),
 [current Buddy client](../../apps/web/src/features/matching/current-buddy.ts).
-The API README's physical-cleanup paragraph records the earlier Task04 boundary; the Task05
-migration result and this dated contract supersede it for this local candidate. No apps/ files
-were edited during this documentation-only task.
+The [API README](../../apps/api/README.md) now describes the0028 physical-cleanup implementation
+and its real-data rollout boundary. It does not assert that Production has been migrated.
 
 ## Database transition and recovery
 
@@ -121,12 +120,12 @@ Historical guide/decision/audit records stay intact; old schedule references the
 behavior. Audit redaction keeps the obsolete key to avoid accidental private-data disclosure.
 Other uses of availability (room/service status, route delivery, errors) are unrelated.
 
-[Task06](AVAILABILITY_REMOVAL_TASK_06_RESULT.md): 1978 backend PASS, 1001 frontend PASS/102 files,
-8 migrated PostgreSQL PASS; Pillow13 EXIF4 PASS included. Ruff, mypy354, backend package, frontend
-format/lint/type/build and generated OpenAPI PASS. These are retained local results, not new tests
-in Task07. Four other Python pins and11 frontend installed versions differ from locks; registry
-DNS blocks fresh acquisition/advisory audits. Hosted CI/staging, real backup/recovery ownership,
-provider/browser/device acceptance and separate coordinated release approval remain required.
+[New exact validation](../operations/availability-removal-exact-validation-2026-12-11.md):1978 backend,
+1001 frontend/102 files and9 PostgreSQL PASS;all81 Python pins and installed frontend versions match
+locks. Both runtime advisory audits return0 findings. Ruff,mypy354,backend package,frontend static/
+build,Compose and Alembic graph PASS. This supersedes the older cached/mismatched environment only.
+Hosted CI/staging,real backup/recovery ownership and intended recovery-runtime acceptance,required
+provider/browser/device checks and coordinated release approval remain OPEN.
 
 Current guide source:[buddyweb-guide.json](../../apps/api/app/services/chatbot/data/buddyweb-guide.json).
 [Task07 final review](AVAILABILITY_REMOVAL_TASK_07_RESULT.md) classifies inventory and open gates.

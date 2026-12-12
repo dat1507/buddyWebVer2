@@ -1,3 +1,23 @@
+## 2026-12-11 - Task06 exact local gates verified; hosted CI permission pending
+
+TASK_ID: AVAILABILITY-REMOVAL-006. IN PROGRESS - EXACT LOCAL PASS / HOSTED GATE OPEN.
+Clean Python3.12.10 venv:81/81 lock pins,pip check,Ruff,mypy354,package and graph PASS.
+Exact npm ci:1001 frontend/102 files PASS;1978 backend and9 real PostgreSQL PASS. npm audit and
+Python audit(all37 runtime pins):0 findings/skips. Compose PASS;synthetic DB stopped. No lockfile/
+application runtime/test change. Exact frontend deps promoted;previous cache/root work preserved.
+Branch-only push for hosted CI was requested;wait for explicit reply before any remote ref change.
+No main merge,Production/data/provider/DNS/account mutation or deploy. Task07 final acceptance and
+protected real recovery/hosted/browser/provider gates remain OPEN. NOT READY TO PUBLISH.
+[Exact validation](docs/operations/availability-removal-exact-validation-2026-12-11.md).
+
+## 2026-12-11 - Task06 exact-environment continuation
+
+TASK_ID: AVAILABILITY-REMOVAL-006. IN PROGRESS - RESUMING EXACT LOCKS/AUDITS.
+Owner requested continued implementation after Task07 local documentation. New direct DNS probes
+for npm/PyPI now succeed; this is local execution evidence,not Production acceptance. Attempt
+clean isolated dependency installs under .local/task06-exact from baseline4ef2ad8. Preserve old
+cache/root user work. Task07 final acceptance stays blocked pending remaining gates. No release.
+
 ## 2026-12-11 - Task07 documentation implemented; final gates open
 
 TASK_ID: AVAILABILITY-REMOVAL-007. IN PROGRESS - LOCAL DOCS / FINAL ACCEPTANCE BLOCKED.

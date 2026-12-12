@@ -1,3 +1,11 @@
+## 2026-12-11 - Current acceptance clarification
+
+Exact local dependencies/regression/audits now PASS;see the [new record](../../operations/availability-removal-exact-validation-2026-12-11.md).
+Hosted/final release acceptance remains OPEN. The owner's replacement repository instructions
+supersede the previous documentation-path restriction:only apps/api/README.md is now corrected
+for the Task05 physical-cleanup boundary. Application runtime/tests/configuration are unchanged.
+Earlier task scope/history below is retained with this explicit newer clarification.
+
 # AVAILABILITY-REMOVAL-007 - Current documentation and final reconciliation
 
 Date:2026-12-11 (Asia/Saigon). Status:IN PROGRESS - LOCAL DOCUMENTATION VERIFIED / FINAL ACCEPTANCE BLOCKED.
