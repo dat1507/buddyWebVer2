@@ -1,3 +1,38 @@
+## 2026-12-11 - Task06 local regression verified; exact-environment gates open
+
+TASK_ID: AVAILABILITY-REMOVAL-006. IN PROGRESS - LOCAL REGRESSION PASS / EXACT GATES OPEN.
+1978 backend PASS/0 failures/errors/skips (178.49s),1001 frontend PASS/102 files (713.01s),
+8 real migrated PostgreSQL PASS (83.41s). Isolated Pillow13 artifact verified against121 RECORD
+hashes/sizes;EXIF4 PASS included. Original interpreter preserved. Full Ruff,mypy354,backend package,
+frontend format/lint/type/build and OpenAPI PASS. Test-only PostgreSQL stopped.
+Remaining:four other Python pins and11 frontend installed-version mismatches;exact locks/audits
+blocked by registry DNS (npm and pypi.org). Audit bootstrap retried with full Python;DNS still fails.
+Continue Task06 exact-environment/hosted gates;do not mark DONE or start Task07. NOT READY TO PUBLISH.
+Use `.local/availability-implementation`, existing feature branch. Original root runtime/user work
+preserved;no Production/remote DB/provider/push/merge/deploy or dependency downgrade.
+[Task06 result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_06_RESULT.md).
+
+## 2026-12-11 - Task06 local regression checkpoint
+
+TASK_ID: AVAILABILITY-REMOVAL-006. IN PROGRESS - LOCAL CHECKS / DEPENDENCY GATES OPEN.
+1977 backend PASS/1 Pillow12.3 EXIF security FAIL/0 ERROR;8 migrated PostgreSQL integration PASS.
+Ruff full,mypy354,backend package and frontend format/lint/type/build PASS on cached dependencies.
+Test IDs and local lint/line-ending fixes retain payloads/assertions/timeouts/security requirements.
+Exact locks unavailable (5 backend/11 frontend version mismatches);online audits unverified.
+Full frontend runner remains pending. Task-only PostgreSQL stopped; original root runtime preserved.
+Continue in `.local/availability-implementation`, existing feature branch. No Production/remote DB/
+provider/push/merge/deploy. Task07 not started. NOT READY TO PUBLISH.
+[Result](docs/project-knowledge/AVAILABILITY_REMOVAL_TASK_06_RESULT.md).
+
+## 2026-12-11 - Task06 assigned
+
+TASK_ID: AVAILABILITY-REMOVAL-006. IN PROGRESS under owner instruction.
+Continue in `.local/availability-implementation`, existing feature branch, baselinefd63bde.
+Reproduce dependency locks; run full regression and migrated-system/security acceptance locally.
+Use fresh synthetic loopback databases only. No Production/remote DB/provider/push/merge/deploy.
+Preserve original root runtime and existing user work. Task07 and release remain separate.
+[Task06](docs/implementation/tasks/AVAILABILITY-REMOVAL-006.md).
+
 ## 2026-12-11 - Task05 locally verified
 
 TASK_ID: NONE. AVAILABILITY-REMOVAL-005 DONE - LOCAL MIGRATION/RECOVERY VERIFIED.

@@ -11,7 +11,8 @@ const reactFiles = ['**/*.{jsx,tsx}']
 
 export default [
   {
-    ignores: ['dist'],
+    // Task-local review bundles are untracked generated artifacts.
+    ignores: ['dist', '.local/**'],
   },
   {
     ...js.configs.recommended,

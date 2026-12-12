@@ -1,3 +1,15 @@
+Task06 closeout: 278/278 unique task-index paths and focused links PASS.
+
+## 2026-12-11 - Task06 final local verification
+
+PASS:1978 non-live backend/0 FAIL/0 ERROR/0 SKIP (178.49s);1001 frontend/102 files (713.01s);
+8 migrated PostgreSQL integrations (83.41s). Verified isolated Pillow13/121 RECORD hashes fixes
+cached12.3 EXIF failure;4 image-security tests included. Full Ruff,strict mypy354,backend wheel/
+sdist,frontend format/lint/type/build,OpenAPI and protected-path checks PASS. Test DB stopped.
+Exact-lock CI/audits/hosted/provider/real recovery gates OPEN;four Python/11 frontend installed
+versions still differ;both npm/PyPI advisory acquisition fail DNS. No release/Production change.
+[Result](../project-knowledge/AVAILABILITY_REMOVAL_TASK_06_RESULT.md).
+
 Task05 closeout: 277/277 unique task-index paths and focused document links PASS.
 
 ## 2026-12-11 - Task05 migration and recovery acceptance

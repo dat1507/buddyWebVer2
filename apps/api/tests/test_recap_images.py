@@ -82,9 +82,9 @@ def test_derivatives_use_orientation_and_do_not_upscale() -> None:
 @pytest.mark.parametrize(
     "name,mime,content",
     [
-        ("photo.jpg", "image/jpeg", b"<script>bad</script>"),
-        ("../photo.jpg", "image/jpeg", b"bad"),
-        ("photo.png", "image/png", b"x" * (5 * 1024 * 1024 + 1)),
+        pytest.param("photo.jpg", "image/jpeg", b"<script>bad</script>", id="invalid-image"),
+        pytest.param("../photo.jpg", "image/jpeg", b"bad", id="path-traversal"),
+        pytest.param("photo.png", "image/png", b"x" * (5 * 1024 * 1024 + 1), id="oversized-image"),
     ],
 )
 def test_validation_is_not_bypassed(name: str, mime: str, content: bytes) -> None:

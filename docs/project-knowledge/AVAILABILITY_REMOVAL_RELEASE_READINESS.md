@@ -13,7 +13,7 @@ No release action or Production mutation is authorized by a readiness request.
 | Task03 frontend | DONE - LOCAL FRONTEND VERIFIED;136 focused and1001 full frontend tests/static/build pass on cached dependencies; owner16/16matrixPASS |
 | Task04 backend/API | DONE - LOCAL BACKEND/API VERIFIED;547 focused tests, guide9, mypy350 and Ruff PASS |
 | Task05 schema and data | DONE - LOCAL MIGRATION/RECOVERY VERIFIED;85 focused tests, PostgreSQL integration1 PASS, two isolated upgrades/recoveries and actual Semester lifecycle; hosted/real-data gates open |
-| Task06 regression | Not started; exact supported dependencies, backend/Pillow issue, migrated-data/API/browser/security/cross-feature checks must pass |
+| Task06 regression | IN PROGRESS;1978 backend,1001 frontend and8 migrated PostgreSQL PASS;static/build PASS;four Python/11 frontend version mismatches and audit/hosted gates open |
 | Task07 reconciliation | Not started; current architecture/API/database/user flows, inventory and final evidence must agree |
 | Release preflight | Exact candidate hosted CI, refreshed read-only environment evidence, verified protected backup/recovery owner, compatible rollout and rollback plan |
 | Production release | Separate explicit authorization after a concrete reviewed candidate; coordinated migration/backend/frontend and bounded smoke |
@@ -44,3 +44,30 @@ This record contains no new Production observations. Preserve the existing dated
 status and do not interpret older backup waivers as approval for this destructive migration.
 
 Task05 [result](AVAILABILITY_REMOVAL_TASK_05_RESULT.md) and [recovery preflight](../operations/availability-removal-recovery.md) record local evidence and remaining real-environment gates.
+
+## Task06 local checkpoint
+
+Task06 fixes Windows test-ID setup failures and local lint/line-ending tooling, and adds a real
+runtime-role PostgreSQL/HTTP profile-to-chat journey. Full non-live backend1977 PASS/1 FAIL with
+no setup errors/skips; real migrated PostgreSQL8/8 PASS; backend Ruff/mypy354/build and frontend
+format/lint/type/build PASS on cached deps. Task03 browser16/16 evidence remains applicable to
+unchanged UI, but is not a full real-provider/device journey. No additional browser acceptance.
+
+The committed locks are not installed:5 backend and11 frontend installed-version mismatches.
+Pillow12.3 still fails the unchanged EXIF bounded-cost security regression; minimum/lock remains13.
+Registry DNS/acquisition and embedded-Python venv limitations block fresh installs/audits. No clean
+audit, exact-lock CI, Task06 completion or publish readiness is inferred. Full frontend summary is
+pending. [Task06 result](AVAILABILITY_REMOVAL_TASK_06_RESULT.md) records commands and limitations.
+
+## Task06 final local regression - newer evidence
+
+Verified existing Pillow13 artifact (121 RECORD hashes/sizes) in a separate runner resolves the
+cached12.3 EXIF failure:full backend1978/1978 PASS;image security4/4 PASS included. Migrated
+PostgreSQL rerun8/8 PASS;full frontend1001/1001 PASS across102 files. Full Ruff,mypy354,backend
+package,frontend format/lint/type/build and generated four-signal OpenAPI PASS. Cluster stopped.
+This supersedes the earlier Task06 local cached-Pillow failure and pending frontend summary only.
+
+Task06 remains IN PROGRESS:four other Python pins and11 frontend installed versions differ from
+locks;clean installation and runtime advisory audits remain blocked/unverified. No new hosted
+CI/staging/provider/physical-device/browser journey or real recovery acceptance. Task07 and
+separate coordinated release approval remain. NOT READY TO PUBLISH.
